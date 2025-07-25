@@ -6,6 +6,8 @@ import mockNewsService from './services/MockNewsService.js';
 import newsRenderer from './services/NewsRenderer.js';
 import errorHandler from './utils/ErrorHandler.js';
 import loadingManager from './utils/LoadingManager.js';
+import ImageLoader from './services/ImageLoader.js';
+import scrollAnimations from './utils/ScrollAnimations.js';
 
 class App {
   constructor() {
@@ -54,6 +56,11 @@ class App {
       
       // Hide loading screen
       this.hideGlobalLoading();
+      
+      // Initialize page load animations
+      setTimeout(() => {
+        scrollAnimations.addPageLoadAnimations();
+      }, 300);
       
       console.log('✅ App initialized successfully');
       
@@ -223,6 +230,14 @@ class App {
       
       this.renderer.renderArticles(response.articles, append);
       this.state.hasMoreContent = response.pagination.hasNextPage;
+      
+      // Initialize enhanced image loading for new articles
+      this.initializeImageLoading();
+      
+      // Initialize scroll animations for new content
+      if (!append) {
+        scrollAnimations.animateNewContent(document.getElementById('articlesGrid'));
+      }
       
       if (!append) {
         this.renderer.hideLoading('articlesGrid');
@@ -961,6 +976,53 @@ class App {
       clearTimeout(timeout);
       timeout = setTimeout(later, wait);
     };
+  }
+
+  /**
+   * Initialize enhanced image loading for all lazy load images
+   */
+  initializeImageLoading() {
+    const imageLoader = new ImageLoader();
+    
+    // Setup lazy loading for article images
+    const articleImages = document.querySelectorAll('.news-card-image img.lazy-load');
+    articleImages.forEach(img => {
+      imageLoader.setupLazyImage(img, {
+        fallbackSrc: 'images/placeholder.svg',
+        onLoad: (img) => {
+          // Add fade-in animation
+          img.style.opacity = '0';
+          img.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => img.style.opacity = '1', 50);
+        },
+        onError: (img, error) => {
+          console.warn('Failed to load article image:', error);
+          img.src = 'images/placeholder.svg';
+        }
+      });
+    });
+    
+    // Setup lazy loading for author avatars
+    const avatarImages = document.querySelectorAll('.author-avatar img.lazy-load');
+    avatarImages.forEach(img => {
+      imageLoader.setupLazyImage(img, {
+        fallbackSrc: 'images/avatar-placeholder.svg',
+        onError: (img, error) => {
+          console.warn('Failed to load avatar image:', error);
+          img.src = 'images/avatar-placeholder.svg';
+        }
+      });
+    });
+    
+    // Preload critical images for better UX
+    const featuredImages = document.querySelectorAll('.featured-article-image img');
+    featuredImages.forEach(img => {
+      if (img.dataset.src || img.src) {
+        imageLoader.loadImmediate(img, {
+          fallbackSrc: 'images/placeholder.svg'
+        });
+      }
+    });
   }
 
   /**

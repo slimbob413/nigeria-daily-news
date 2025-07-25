@@ -318,54 +318,33 @@ class NewsRenderer {
     return `
       <article class="news-card" data-article-id="${article.id}">
         ${article.breaking ? '<div class="breaking-badge">BREAKING</div>' : ''}
-        <div class="card-image">
-          <img src="${article.image}" 
+        <div class="news-card-image image-container">
+          <img ${this.renderingOptions.lazyLoading ? 'data-src' : 'src'}="${article.image}" 
                alt="${article.title}"
                class="article-image ${this.renderingOptions.lazyLoading ? 'lazy-load' : ''}"
-               loading="lazy"
-               onerror="this.src='images/placeholder.svg'">
-          <div class="card-category">
-            <span class="category-badge category-${article.category}">${article.category}</span>
+               loading="lazy">
+          <div class="news-card-category ${article.category}">
+            ${article.category}
           </div>
         </div>
-        <div class="card-content">
-          <h3 class="card-title">
+        <div class="news-card-content">
+          <h3 class="news-card-title">
             <a href="#article/${article.slug}" class="article-link">${article.title}</a>
           </h3>
-          <p class="card-excerpt">${article.excerpt}</p>
-          <div class="card-meta">
+          <p class="news-card-excerpt">${article.excerpt}</p>
+          <div class="news-card-footer">
             <div class="author-info">
-              <img src="${authorDetails.avatar || 'images/avatar-placeholder.svg'}" 
-                   alt="${authorDetails.name || 'Author'}"
-                   class="author-avatar"
-                   onerror="this.src='images/avatar-placeholder.svg'">
+              <div class="author-avatar">
+                <img ${this.renderingOptions.lazyLoading ? 'data-src' : 'src'}="${authorDetails.avatar || 'images/avatar-placeholder.svg'}" 
+                     alt="${authorDetails.name || 'Author'}"
+                     class="lazy-load">
+              </div>
               <div class="author-details">
                 <span class="author-name">${authorDetails.name || 'Unknown Author'}</span>
-                <div class="article-meta">
-                  <span class="article-date">${timeAgo}</span>
-                  <span class="separator">•</span>
-                  <span class="read-time">${article.readTime} min read</span>
-                  <span class="separator">•</span>
-                  <span class="article-location">${article.location}</span>
-                </div>
+                <div class="publish-date">${timeAgo} • ${article.readTime} min read</div>
               </div>
             </div>
-            <div class="card-actions">
-              <button class="btn btn-icon bookmark-btn" 
-                      data-article-id="${article.id}" 
-                      aria-label="Bookmark article">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
-                </svg>
-              </button>
-              <button class="btn btn-icon share-btn" 
-                      data-article-id="${article.id}" 
-                      aria-label="Share article">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"></path>
-                </svg>
-              </button>
-            </div>
+            <a href="#article/${article.slug}" class="read-more-btn">Read More</a>
           </div>
         </div>
       </article>

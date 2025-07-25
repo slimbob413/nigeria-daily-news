@@ -1,0 +1,390 @@
+/* ===================================
+   Nigeria-Inspired Professional Theme
+   =================================== */
+
+:root {
+  /* Nigeria Flag Colors - Primary Palette */
+  --nigeria-green-primary: #008751;
+  --nigeria-green-light: #00a862;
+  --nigeria-green-dark: #006d42;
+  --nigeria-white: #ffffff;
+  --nigeria-green-subtle: rgba(0, 135, 81, 0.1);
+  
+  /* Nigerian Cultural Colors */
+  --nigerian-gold: #FFD700;
+  --nigerian-gold-light: #FFF68F;
+  --nigerian-gold-dark: #DAA520;
+  
+  /* Regional Accent Colors */
+  --lagos-blue: #0066CC;
+  --abuja-purple: #6B46C1;
+  --kano-orange: #EA580C;
+  --port-harcourt-teal: #0D9488;
+  
+  /* Professional News Colors */
+  --news-urgent: #DC2626;
+  --news-breaking: #EF4444;
+  --news-politics: #7C3AED;
+  --news-business: #059669;
+  --news-sports: #EA580C;
+  --news-entertainment: #EC4899;
+  --news-technology: #0891B2;
+  
+  /* Enhanced Theme Variables */
+  --primary-brand: var(--nigeria-green-primary);
+  --primary-accent: var(--nigerian-gold);
+  --primary-subtle: var(--nigeria-green-subtle);
+  
+  /* Gradient Combinations */
+  --gradient-nigeria: linear-gradient(135deg, var(--nigeria-green-primary), var(--nigeria-green-light));
+  --gradient-gold: linear-gradient(135deg, var(--nigerian-gold-dark), var(--nigerian-gold));
+  --gradient-sunset: linear-gradient(135deg, var(--kano-orange), var(--nigerian-gold));
+  --gradient-ocean: linear-gradient(135deg, var(--lagos-blue), var(--port-harcourt-teal));
+  
+  /* Enhanced Shadow System with Nigerian Colors */
+  --shadow-nigeria: 0 4px 14px rgba(0, 135, 81, 0.15);
+  --shadow-gold: 0 4px 14px rgba(255, 215, 0, 0.2);
+  --shadow-elevated: 0 20px 25px -5px rgba(0, 135, 81, 0.1), 0 10px 10px -5px rgba(0, 135, 81, 0.04);
+}
+
+/* Header Enhancement with Nigerian Identity */
+.header {
+  background: linear-gradient(135deg, 
+    rgba(255, 255, 255, 0.95) 0%, 
+    rgba(255, 255, 255, 0.98) 100%);
+  backdrop-filter: blur(10px);
+  border-bottom: 3px solid var(--nigeria-green-primary);
+}
+
+.nav-logo {
+  background: var(--gradient-nigeria);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 900;
+  text-shadow: 0 2px 4px rgba(0, 135, 81, 0.1);
+}
+
+.nav-logo::after {
+  content: '🇳🇬';
+  -webkit-text-fill-color: initial;
+  margin-left: 0.5rem;
+  font-size: 1rem;
+}
+
+/* Top Bar with Nigerian Pride */
+.top-bar {
+  background: var(--gradient-nigeria);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0, 135, 81, 0.2);
+}
+
+.top-bar::before {
+  content: '🇳🇬 Nigerian News • Breaking Stories • Real-time Updates';
+  animation: scroll-text 20s linear infinite;
+}
+
+@keyframes scroll-text {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Enhanced Category Filter Buttons */
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  padding: 2rem 0;
+  background: linear-gradient(135deg, 
+    rgba(0, 135, 81, 0.02) 0%, 
+    rgba(255, 215, 0, 0.02) 100%);
+  border-radius: 1rem;
+  margin: 2rem 0;
+}
+
+.category-filter {
+  padding: 0.75rem 1.5rem;
+  background: white;
+  border: 2px solid rgba(0, 135, 81, 0.1);
+  border-radius: 2rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.category-filter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: var(--gradient-nigeria);
+  transition: left 0.3s ease;
+  z-index: -1;
+}
+
+.category-filter:hover::before,
+.category-filter.active::before {
+  left: 0;
+}
+
+.category-filter:hover,
+.category-filter.active {
+  color: white;
+  border-color: var(--nigeria-green-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-nigeria);
+}
+
+/* Category-Specific Button Colors */
+.category-filter[data-category="politics"]:hover,
+.category-filter[data-category="politics"].active {
+  background: linear-gradient(135deg, var(--news-politics), #8B5CF6);
+}
+
+.category-filter[data-category="business"]:hover,
+.category-filter[data-category="business"].active {
+  background: linear-gradient(135deg, var(--news-business), var(--port-harcourt-teal));
+}
+
+.category-filter[data-category="sports"]:hover,
+.category-filter[data-category="sports"].active {
+  background: linear-gradient(135deg, var(--news-sports), var(--kano-orange));
+}
+
+.category-filter[data-category="entertainment"]:hover,
+.category-filter[data-category="entertainment"].active {
+  background: linear-gradient(135deg, var(--news-entertainment), #F472B6);
+}
+
+.category-filter[data-category="technology"]:hover,
+.category-filter[data-category="technology"].active {
+  background: linear-gradient(135deg, var(--news-technology), var(--lagos-blue));
+}
+
+/* Hero Section Enhancement */
+.hero-section {
+  background: linear-gradient(135deg, 
+    rgba(0, 135, 81, 0.05) 0%, 
+    rgba(255, 215, 0, 0.05) 50%,
+    rgba(0, 135, 81, 0.05) 100%);
+  padding: 3rem 0;
+  border-radius: 2rem;
+  margin: 2rem 0;
+}
+
+.hero-title {
+  background: var(--gradient-nigeria);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+  font-size: 3rem;
+  font-weight: 900;
+  margin-bottom: 1rem;
+}
+
+/* Enhanced News Cards with Nigerian Accents */
+.news-card {
+  border: 1px solid rgba(0, 135, 81, 0.1);
+  background: linear-gradient(145deg, 
+    rgba(255, 255, 255, 1) 0%, 
+    rgba(255, 255, 255, 0.98) 100%);
+}
+
+.news-card:hover {
+  border-color: var(--nigeria-green-primary);
+  box-shadow: var(--shadow-elevated);
+}
+
+.news-card-category {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.news-card-category.politics {
+  background: linear-gradient(135deg, var(--news-politics), #8B5CF6);
+}
+
+.news-card-category.business {
+  background: linear-gradient(135deg, var(--news-business), var(--port-harcourt-teal));
+}
+
+.news-card-category.sports {
+  background: linear-gradient(135deg, var(--news-sports), var(--kano-orange));
+}
+
+.news-card-category.entertainment {
+  background: linear-gradient(135deg, var(--news-entertainment), #F472B6);
+}
+
+.news-card-category.technology {
+  background: linear-gradient(135deg, var(--news-technology), var(--lagos-blue));
+}
+
+.news-card-category.general {
+  background: var(--gradient-nigeria);
+}
+
+/* Read More Button Enhancement */
+.read-more-btn {
+  background: var(--gradient-nigeria);
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 2rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow-nigeria);
+}
+
+.read-more-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 135, 81, 0.3);
+  color: white;
+}
+
+.read-more-btn::after {
+  content: '→';
+  transition: transform 0.3s ease;
+}
+
+.read-more-btn:hover::after {
+  transform: translateX(4px);
+}
+
+/* Footer Enhancement */
+.footer {
+  background: linear-gradient(135deg, var(--brand-dark) 0%, #0f172a 100%);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-nigeria);
+}
+
+/* Breaking News Banner */
+.breaking-news-banner {
+  background: linear-gradient(90deg, var(--news-urgent), var(--news-breaking));
+  color: white;
+  padding: 0.75rem 0;
+  font-weight: 700;
+  text-align: center;
+  animation: breaking-pulse 2s infinite;
+}
+
+@keyframes breaking-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+.breaking-news-banner::before {
+  content: '🚨 BREAKING: ';
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.7; }
+}
+
+/* Nigerian Typography Enhancement */
+.nigerian-heading {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-weight: 800;
+  background: var(--gradient-nigeria);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 2px 4px rgba(0, 135, 81, 0.1);
+}
+
+/* Loading Spinner Nigerian Theme */
+.loading-spinner .spinner {
+  border: 3px solid rgba(0, 135, 81, 0.1);
+  border-top: 3px solid var(--nigeria-green-primary);
+}
+
+/* Success States */
+.success-state {
+  color: var(--nigeria-green-primary);
+  background-color: var(--nigeria-green-subtle);
+}
+
+/* Dark Mode Nigeria Theme */
+[data-theme="dark"] {
+  --primary-brand: var(--nigeria-green-light);
+  --shadow-nigeria: 0 4px 14px rgba(0, 166, 98, 0.2);
+}
+
+[data-theme="dark"] .header {
+  background: linear-gradient(135deg, 
+    rgba(15, 23, 42, 0.95) 0%, 
+    rgba(30, 41, 59, 0.98) 100%);
+  border-bottom-color: var(--nigeria-green-light);
+}
+
+[data-theme="dark"] .news-card {
+  background: linear-gradient(145deg, 
+    rgba(30, 41, 59, 1) 0%, 
+    rgba(51, 65, 85, 0.98) 100%);
+  border-color: rgba(0, 166, 98, 0.2);
+}
+
+/* Mobile Responsive Enhancements */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2rem;
+  }
+  
+  .category-filters {
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+  }
+  
+  .category-filter {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+  
+  .top-bar::before {
+    content: '🇳🇬 Nigerian News';
+  }
+}
+
+/* Print Styles */
+@media print {
+  .header::after {
+    content: '🇳🇬 Nigeria Daily News - Printed Edition';
+    display: block;
+    text-align: center;
+    padding: 1rem;
+    border-bottom: 2px solid var(--nigeria-green-primary);
+  }
+}

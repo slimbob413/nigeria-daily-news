@@ -1,0 +1,445 @@
+/* ===================================
+   Smooth Animations & Interactions
+   =================================== */
+
+/* Global Animation Settings */
+* {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reduced Motion Support for Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Page Load Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Staggered Animation System */
+.animate-fade-in-up {
+  opacity: 0;
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-fade-in-scale {
+  opacity: 0;
+  animation: fadeInScale 0.5s ease-out forwards;
+}
+
+.animate-slide-in-left {
+  opacity: 0;
+  animation: slideInLeft 0.7s ease-out forwards;
+}
+
+.animate-slide-in-right {
+  opacity: 0;
+  animation: slideInRight 0.7s ease-out forwards;
+}
+
+/* Staggered Delays for Sequential Animation */
+.animate-delay-1 { animation-delay: 0.1s; }
+.animate-delay-2 { animation-delay: 0.2s; }
+.animate-delay-3 { animation-delay: 0.3s; }
+.animate-delay-4 { animation-delay: 0.4s; }
+.animate-delay-5 { animation-delay: 0.5s; }
+.animate-delay-6 { animation-delay: 0.6s; }
+
+/* Enhanced Card Hover Animations */
+.news-card {
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-style: preserve-3d;
+}
+
+.news-card:hover {
+  transform: translateY(-12px) scale(1.02) rotateX(2deg);
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 135, 81, 0.15),
+    0 25px 50px -12px rgba(0, 0, 0, 0.1);
+}
+
+.news-card-image {
+  overflow: hidden;
+  position: relative;
+}
+
+.news-card-image::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+  z-index: 1;
+}
+
+.news-card:hover .news-card-image::before {
+  transform: translateX(100%);
+}
+
+.news-card-image img {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.news-card:hover .news-card-image img {
+  transform: scale(1.08);
+  filter: brightness(1.1) contrast(1.05);
+}
+
+/* Category Badge Animations */
+.news-card-category {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(-2px);
+}
+
+.news-card:hover .news-card-category {
+  transform: translateY(-6px) scale(1.05);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Button Ripple Effect */
+.btn, .category-filter, .read-more-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after, .category-filter::after, .read-more-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+.btn:active::after, .category-filter:active::after, .read-more-btn:active::after {
+  width: 200px;
+  height: 200px;
+}
+
+/* Enhanced Filter Button Animations */
+.category-filter {
+  transform: translateY(0);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.category-filter:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 10px 20px rgba(0, 135, 81, 0.2);
+}
+
+.category-filter:active {
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* Text Animation Effects */
+.news-card-title {
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.news-card:hover .news-card-title {
+  color: var(--nigeria-green-primary);
+  transform: translateY(-2px);
+}
+
+.news-card-title::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--nigeria-green-primary), var(--nigerian-gold));
+  transition: width 0.4s ease;
+}
+
+.news-card:hover .news-card-title::after {
+  width: 100%;
+}
+
+/* Navigation Animation Enhancements */
+.nav-link {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.nav-link::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(0, 135, 81, 0.1), rgba(255, 215, 0, 0.1));
+  transition: all 0.3s ease;
+  transform: translateX(-50%);
+  border-radius: 0.5rem;
+  z-index: -1;
+}
+
+.nav-link:hover::before {
+  width: 120%;
+}
+
+/* Mobile Menu Slide Animation */
+.mobile-menu {
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform: translateX(100%);
+}
+
+.mobile-menu.active {
+  transform: translateX(0);
+}
+
+.mobile-menu-overlay {
+  transition: all 0.3s ease;
+  backdrop-filter: blur(0px);
+}
+
+.mobile-menu-overlay.active {
+  backdrop-filter: blur(4px);
+}
+
+/* Search Animation */
+.search-input {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.search-input:focus {
+  transform: scale(1.02);
+  box-shadow: 0 0 0 4px rgba(0, 135, 81, 0.1);
+}
+
+/* Loading State Animations */
+@keyframes pulse-nigeria {
+  0%, 100% {
+    background: linear-gradient(90deg, rgba(0, 135, 81, 0.1) 25%, rgba(255, 215, 0, 0.2) 50%, rgba(0, 135, 81, 0.1) 75%);
+  }
+  50% {
+    background: linear-gradient(90deg, rgba(0, 135, 81, 0.2) 25%, rgba(255, 215, 0, 0.3) 50%, rgba(0, 135, 81, 0.2) 75%);
+  }
+}
+
+.loading-skeleton {
+  animation: pulse-nigeria 2s ease-in-out infinite;
+  background-size: 200% 100%;
+}
+
+/* Scroll-based Animations */
+@keyframes slideInFromBottom {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Floating Animation for Special Elements */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.floating {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Breaking News Animation */
+@keyframes breaking-flash {
+  0%, 50% {
+    background: linear-gradient(90deg, var(--news-urgent), var(--news-breaking));
+  }
+  25%, 75% {
+    background: linear-gradient(90deg, var(--news-breaking), var(--news-urgent));
+  }
+}
+
+.breaking-news {
+  animation: breaking-flash 2s ease-in-out infinite;
+}
+
+/* Author Avatar Hover Effect */
+.author-avatar {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.author-avatar::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--nigeria-green-primary), var(--nigerian-gold));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.news-card:hover .author-avatar::before {
+  opacity: 1;
+}
+
+.author-avatar:hover {
+  transform: scale(1.1);
+}
+
+/* Modal Animations */
+.modal {
+  backdrop-filter: blur(0px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal.active {
+  backdrop-filter: blur(8px);
+}
+
+.modal-content {
+  transform: scale(0.8) translateY(50px);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+/* Toast Notification Slide */
+.toast {
+  transform: translateX(400px) scale(0.8);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.toast.active {
+  transform: translateX(0) scale(1);
+}
+
+/* Micro-interactions for Better UX */
+.clickable {
+  transition: transform 0.1s ease;
+}
+
+.clickable:active {
+  transform: scale(0.98);
+}
+
+/* Featured Article Enhanced Animation */
+.featured-article {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.featured-article::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.7s ease;
+  z-index: 2;
+}
+
+.featured-article:hover::before {
+  left: 100%;
+}
+
+.featured-article:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 
+    0 30px 60px -12px rgba(0, 135, 81, 0.15),
+    0 30px 60px -12px rgba(0, 0, 0, 0.1);
+}
+
+/* Performance Optimizations */
+.gpu-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000;
+}
+
+/* Apply GPU acceleration to animated elements */
+.news-card,
+.category-filter,
+.modal-content,
+.featured-article {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Remove will-change after animation */
+.animation-complete {
+  will-change: auto;
+}
