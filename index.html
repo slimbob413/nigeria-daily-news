@@ -6,16 +6,13 @@
     <title>Nigeria Daily News - Breaking News, Politics, Business & Sports</title>
     <meta name="description" content="Get the latest Nigeria news, breaking stories, politics, business, sports, and entertainment news from across Nigeria.">
     
-    <!-- Stylesheets -->
+    <!-- Optimized Stylesheets -->
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/landing-template-1.css">
     <link rel="stylesheet" href="css/image-enhancements.css">
     <link rel="stylesheet" href="css/card-enhancements.css">
-    <link rel="stylesheet" href="css/nigeria-theme.css">
     <link rel="stylesheet" href="css/smooth-animations.css">
-    <link rel="stylesheet" href="css/figma-header.css">
-    <link rel="stylesheet" href="css/figma-layout.css">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -77,119 +74,44 @@
         </div>
     </header>
     
-    <!-- Figma Hero Section -->
-    <section id="heroSection" class="figma-hero">
+    <!-- Landing-Page-Template-1 Hero Section -->
+    <section id="heroSection" class="landing-hero">
         <div class="container">
-            <div class="hero-content">
-                <h1 class="hero-title">Somes Us</h1>
+            <div id="featuredArticles" class="hero-content">
+                <!-- Featured articles will be loaded here -->
             </div>
         </div>
     </section>
     
-    <!-- Figma Layout: Filter + Search Bar -->
-    <section class="figma-controls">
+    <!-- Category Navigation -->
+    <section class="category-nav-section">
         <div class="container">
-            <div class="controls-row">
-                <div class="filter-dropdown">
-                    <select id="categoryFilter" class="figma-select">
-                        <option value="all">Sometim</option>
-                        <option value="politics">Politics</option>
-                        <option value="business">Business</option>
-                        <option value="sports">Sports</option>
-                        <option value="entertainment">Entertainment</option>
-                        <option value="technology">Technology</option>
-                    </select>
-                </div>
-                <div class="search-bar-section">
-                    <input type="text" id="mainSearchInput" class="figma-search-bar" placeholder="Lorem">
-                    <button class="figma-search-button" type="button">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </button>
-                </div>
+            <div class="category-nav">
+                <button class="category-btn active" data-category="all">All News</button>
+                <button class="category-btn" data-category="politics">Politics</button>
+                <button class="category-btn" data-category="business">Business</button>
+                <button class="category-btn" data-category="sports">Sports</button>
+                <button class="category-btn" data-category="entertainment">Entertainment</button>
+                <button class="category-btn" data-category="technology">Technology</button>
+                <button class="category-btn" data-category="health">Health</button>
             </div>
         </div>
     </section>
     
-    <!-- Figma Main Layout: Content + Sidebar -->
-    <main id="mainContent" class="figma-main-layout">
+    <!-- Main News Grid -->
+    <main id="mainContent" class="main-content">
         <div class="container">
-            <div class="layout-grid">
-                <!-- Main Content Area (70%) -->
-                <div class="main-content-area">
-                    <!-- Loading State -->
-                    <div id="articlesLoading" class="articles-loading hidden">
-                        <div class="skeleton-grid">
-                            <!-- Skeleton cards will be generated here -->
-                        </div>
-                    </div>
-                    
-                    <!-- Articles Grid -->
-                    <div id="articlesGrid" class="figma-articles-grid">
-                        <!-- News articles will be loaded here -->
-                    </div>
-                    
-                    <!-- Pagination -->
-                    <div class="figma-pagination">
-                        <nav class="pagination-nav">
-                            <button class="page-btn" disabled>←</button>
-                            <button class="page-btn active">1</button>
-                            <button class="page-btn">2</button>
-                            <button class="page-btn">3</button>
-                            <button class="page-btn">4</button>
-                            <button class="page-btn">5</button>
-                            <button class="page-btn">→</button>
-                        </nav>
-                    </div>
+            <!-- Loading State -->
+            <div id="articlesLoading" class="articles-loading hidden">
+                <div class="skeleton-grid">
+                    <!-- Skeleton cards will be generated here -->
                 </div>
-                
-                <!-- Sidebar (30%) -->
-                <aside class="figma-sidebar">
-                    <!-- Lorem Ipsum Widget -->
-                    <div class="sidebar-widget">
-                        <h3 class="widget-title">Lorem Ipsum</h3>
-                        <div class="widget-content">
-                            <p class="widget-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.</p>
-                            <button class="widget-btn">Submit</button>
-                        </div>
-                    </div>
-                    
-                    <!-- Lorem Widget -->
-                    <div class="sidebar-widget">
-                        <h3 class="widget-title">Lorem</h3>
-                        <div class="widget-content">
-                            <div class="sidebar-links">
-                                <a href="#" class="sidebar-link">Lorem Ipsum</a>
-                                <a href="#" class="sidebar-link">Dolor Sit</a>
-                                <a href="#" class="sidebar-link">Amet Consectetur</a>
-                                <a href="#" class="sidebar-link">Adipiscing Elit</a>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Lorem Ipsum 2 Widget -->
-                    <div class="sidebar-widget">
-                        <h3 class="widget-title">Lorem Ipsum</h3>
-                        <div class="widget-content">
-                            <div class="newsletter-signup">
-                                <input type="email" class="newsletter-input" placeholder="Lorem">
-                                <button class="newsletter-btn">WebApp</button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- And Typesetting Widget -->
-                    <div class="sidebar-widget">
-                        <h3 class="widget-title">And Typesetting</h3>
-                        <div class="widget-content">
-                            <p class="widget-text">Lorem Ipsum has been the industry's standard dummy text.</p>
-                        </div>
-                    </div>
-                </aside>
             </div>
-        </div>
-    </main>
+            
+            <!-- Articles Grid -->
+            <div id="articlesGrid" class="articles-grid">
+                <!-- News articles will be loaded here -->
+            </div>
             
             <!-- Load More -->
             <div id="loadMoreSection" class="load-more-section">
@@ -198,6 +120,9 @@
                     <div class="spinner hidden"></div>
                 </button>
             </div>
+        </div>
+    </main>
+
             
             <!-- Empty State -->
             <div id="emptyState" class="empty-state hidden">
