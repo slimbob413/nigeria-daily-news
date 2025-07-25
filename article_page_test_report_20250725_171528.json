@@ -1,0 +1,220 @@
+{
+  "timestamp": "2025-07-25T17:15:03.773457",
+  "tests": [
+    {
+      "name": "Page Title",
+      "status": "passed",
+      "message": "Title: Article Title - Nigeria Daily News",
+      "timestamp": "2025-07-25T17:15:08.530129",
+      "details": {}
+    },
+    {
+      "name": "Main Content Area",
+      "status": "passed",
+      "message": "Article main container is visible",
+      "timestamp": "2025-07-25T17:15:08.540883",
+      "details": {}
+    },
+    {
+      "name": "Header",
+      "status": "passed",
+      "message": "Header is visible",
+      "timestamp": "2025-07-25T17:15:08.542318",
+      "details": {}
+    },
+    {
+      "name": "Footer",
+      "status": "passed",
+      "message": "Footer is visible",
+      "timestamp": "2025-07-25T17:15:08.543375",
+      "details": {}
+    },
+    {
+      "name": "Breadcrumb Structure",
+      "status": "passed",
+      "message": "Found 3 breadcrumb items",
+      "timestamp": "2025-07-25T17:15:08.545254",
+      "details": {}
+    },
+    {
+      "name": "Breadcrumb Home Link",
+      "status": "passed",
+      "message": "Home link present",
+      "timestamp": "2025-07-25T17:15:08.546266",
+      "details": {}
+    },
+    {
+      "name": "Breadcrumb Category",
+      "status": "warning",
+      "message": "Category not loaded or using placeholder",
+      "timestamp": "2025-07-25T17:15:08.551533",
+      "details": {}
+    },
+    {
+      "name": "Breadcrumb Navigation",
+      "status": "failed",
+      "message": "'warning'",
+      "timestamp": "2025-07-25T17:15:08.551539",
+      "details": {}
+    },
+    {
+      "name": "Article Title",
+      "status": "warning",
+      "message": "Title not loaded or using placeholder",
+      "timestamp": "2025-07-25T17:15:10.557000",
+      "details": {}
+    },
+    {
+      "name": "Article Header",
+      "status": "failed",
+      "message": "'warning'",
+      "timestamp": "2025-07-25T17:15:10.557008",
+      "details": {}
+    },
+    {
+      "name": "Featured Image",
+      "status": "warning",
+      "message": "Using placeholder image",
+      "timestamp": "2025-07-25T17:15:12.561410",
+      "details": {}
+    },
+    {
+      "name": "Article Body Content",
+      "status": "failed",
+      "message": "'warning'",
+      "timestamp": "2025-07-25T17:15:12.561417",
+      "details": {}
+    },
+    {
+      "name": "Article Tags",
+      "status": "failed",
+      "message": "Locator expected to be visible\nActual value: hidden \nCall log:\n  - Expect \"to_be_visible\" with timeout 5000ms\n  - waiting for locator(\"#articleTags\")\n    9 \u00d7 locator resolved to <div id=\"articleTags\" class=\"tags-list\">\u2026</div>\n      - unexpected value \"hidden\"\n",
+      "timestamp": "2025-07-25T17:15:19.565187",
+      "details": {}
+    },
+    {
+      "name": "Social Share Buttons",
+      "status": "passed",
+      "message": "All 4 share buttons present",
+      "timestamp": "2025-07-25T17:15:19.574738",
+      "details": {}
+    },
+    {
+      "name": "Share Button Structure",
+      "status": "passed",
+      "message": "Share buttons properly structured",
+      "timestamp": "2025-07-25T17:15:19.575325",
+      "details": {}
+    },
+    {
+      "name": "Related Articles",
+      "status": "warning",
+      "message": "No related articles loaded",
+      "timestamp": "2025-07-25T17:15:22.580051",
+      "details": {}
+    },
+    {
+      "name": "Sidebar Content",
+      "status": "failed",
+      "message": "'warning'",
+      "timestamp": "2025-07-25T17:15:22.580057",
+      "details": {}
+    },
+    {
+      "name": "More Articles Section",
+      "status": "warning",
+      "message": "More articles section empty",
+      "timestamp": "2025-07-25T17:15:25.584146",
+      "details": {}
+    },
+    {
+      "name": "More Articles Section",
+      "status": "failed",
+      "message": "'warning'",
+      "timestamp": "2025-07-25T17:15:25.584152",
+      "details": {}
+    },
+    {
+      "name": "Tablet Layout",
+      "status": "passed",
+      "message": "Sidebar visible on tablet",
+      "timestamp": "2025-07-25T17:15:26.595619",
+      "details": {}
+    },
+    {
+      "name": "Mobile Menu Button",
+      "status": "passed",
+      "message": "Mobile menu button visible",
+      "timestamp": "2025-07-25T17:15:27.802341",
+      "details": {}
+    },
+    {
+      "name": "Mobile Text Layout",
+      "status": "passed",
+      "message": "Article title properly sized",
+      "timestamp": "2025-07-25T17:15:27.816826",
+      "details": {}
+    },
+    {
+      "name": "Page Load Performance",
+      "status": "passed",
+      "message": "Load time: 0.54s",
+      "timestamp": "2025-07-25T17:15:28.490292",
+      "details": {}
+    },
+    {
+      "name": "Skip Link",
+      "status": "passed",
+      "message": "Skip link present for accessibility",
+      "timestamp": "2025-07-25T17:15:28.495629",
+      "details": {}
+    },
+    {
+      "name": "ARIA Labels",
+      "status": "passed",
+      "message": "Found 12 elements with ARIA labels",
+      "timestamp": "2025-07-25T17:15:28.496336",
+      "details": {}
+    },
+    {
+      "name": "Semantic HTML",
+      "status": "passed",
+      "message": "Found 4 semantic elements",
+      "timestamp": "2025-07-25T17:15:28.498562",
+      "details": {}
+    }
+  ],
+  "summary": {
+    "total": 26,
+    "passed": 15,
+    "failed": 6,
+    "warnings": 0
+  },
+  "screenshots": [
+    {
+      "name": "desktop_view",
+      "device_type": "desktop",
+      "filename": "article_page_desktop_desktop_view_20250725_171507.png",
+      "timestamp": "20250725_171507"
+    },
+    {
+      "name": "tablet_view",
+      "device_type": "tablet",
+      "filename": "article_page_tablet_tablet_view_20250725_171526.png",
+      "timestamp": "20250725_171526"
+    },
+    {
+      "name": "mobile_view",
+      "device_type": "mobile",
+      "filename": "article_page_mobile_mobile_view_20250725_171527.png",
+      "timestamp": "20250725_171527"
+    }
+  ],
+  "performance": {
+    "page_load_time": 0.5382530689239502,
+    "dom_content_loaded": 3,
+    "load_complete": 0,
+    "first_paint": 44,
+    "first_contentful_paint": 44
+  }
+}

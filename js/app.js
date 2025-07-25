@@ -121,6 +121,8 @@ class App {
    */
   async loadInitialContent() {
     try {
+      console.log('🔄 Loading initial content...');
+      
       // Load content in parallel for better performance
       const [
         breakingNewsResult,
@@ -133,17 +135,47 @@ class App {
         this.loadCategories(), 
         this.loadFeaturedArticles()
       ]);
-
+      
+      // Check results and log any failures
+      const initialResults = {
+        breakingNews: breakingNewsResult.status,
+        navigation: navigationResult.status,
+        categories: categoriesResult.status,
+        featuredArticles: featuredArticlesResult.status
+      };
+      console.log('📊 Initial loading results:', initialResults);
+      
       // Load main articles and sidebar content in parallel
-      await Promise.allSettled([
+      const [
+        articlesResult,
+        sidebarResult,
+        footerResult
+      ] = await Promise.allSettled([
         this.loadArticles(),
         this.loadSidebarContent(),
         this.loadFooter()
       ]);
       
-      console.log('📄 Initial content loaded successfully');
+      // Check secondary results
+      const secondaryResults = {
+        articles: articlesResult.status,
+        sidebar: sidebarResult.status,
+        footer: footerResult.status
+      };
+      console.log('📊 Secondary loading results:', secondaryResults);
+      
+      // Log any specific errors
+      [breakingNewsResult, navigationResult, categoriesResult, featuredArticlesResult, 
+       articlesResult, sidebarResult, footerResult].forEach((result, index) => {
+        if (result.status === 'rejected') {
+          console.error(`❌ Loading failed for operation ${index}:`, result.reason);
+        }
+      });
+      
+      console.log('📄 Initial content loading completed');
       
     } catch (error) {
+      console.error('❌ Critical error in loadInitialContent:', error);
       throw new Error(`Failed to load initial content: ${error.message}`);
     }
   }
@@ -449,6 +481,21 @@ class App {
         }
       });
     }
+    
+    // Search button click handler
+    const searchButton = document.querySelector('.search-button');
+    if (searchButton) {
+      searchButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        const query = searchInput.value.trim();
+        if (query.length >= 2) {
+          this.handleSearch(query);
+          if (suggestionsContainer) {
+            suggestionsContainer.classList.add('hidden');
+          }
+        }
+      });
+    }
   }
 
   /**
@@ -456,13 +503,50 @@ class App {
    */
   setupCategoryFilters() {
     document.addEventListener('click', (e) => {
-      if (e.target.closest('.category-filter')) {
-        const filterBtn = e.target.closest('.category-filter');
+      // Handle main category buttons
+      if (e.target.closest('.category-btn')) {
+        const filterBtn = e.target.closest('.category-btn');
         const category = filterBtn.dataset.category;
         if (category) {
           this.handleCategoryChange(category);
         }
       }
+      
+      // Handle header navigation links
+      if (e.target.closest('.nav-link[data-category]')) {
+        e.preventDefault();
+        const navLink = e.target.closest('.nav-link[data-category]');
+        const category = navLink.dataset.category;
+        if (category) {
+          this.handleCategoryChange(category);
+          // Update nav link active state
+          this.updateNavActiveState(category);
+        }
+      }
+      
+      // Handle footer category links
+      if (e.target.closest('.footer-link[data-category]')) {
+        e.preventDefault();
+        const footerLink = e.target.closest('.footer-link[data-category]');
+        const category = footerLink.dataset.category;
+        if (category) {
+          // Scroll to top and change category
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => {
+            this.handleCategoryChange(category);
+            this.updateNavActiveState(category);
+          }, 500);
+        }
+      }
+    });
+  }
+
+  /**
+   * Update navigation active state
+   */
+  updateNavActiveState(category) {
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.classList.toggle('active', link.dataset.category === category);
     });
   }
 
@@ -755,7 +839,7 @@ class App {
       this.state.hasMoreContent = true;
       
       // Update active category button
-      document.querySelectorAll('.category-filter').forEach(btn => {
+      document.querySelectorAll('.category-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.category === category);
         btn.setAttribute('aria-pressed', (btn.dataset.category === category).toString());
       });
@@ -793,7 +877,7 @@ class App {
       this.state.hasMoreContent = true;
       
       // Clear category filters
-      document.querySelectorAll('.category-filter').forEach(btn => {
+      document.querySelectorAll('.category-btn').forEach(btn => {
         btn.classList.remove('active');
         btn.setAttribute('aria-pressed', 'false');
       });

@@ -326,24 +326,24 @@ class NewsRenderer {
     const authorDetails = article.authorDetails || {};
     
     return `
-      <article class="figma-news-card" data-article-id="${article.id}">
-        <div class="figma-card-image image-container">
+      <article class="news-card" data-article-id="${article.id}" data-category="${article.category}">
+        <div class="card-image image-container">
           <img ${this.renderingOptions.lazyLoading ? 'data-src' : 'src'}="${article.image}" 
                alt="${article.title}"
                class="article-image ${this.renderingOptions.lazyLoading ? 'lazy-load' : ''}"
                loading="lazy">
-          <div class="figma-card-category">
+          <div class="card-category">
             ${article.category}
           </div>
         </div>
-        <div class="figma-card-content">
-          <h3 class="figma-card-title">
-            <a href="#article/${article.slug}" class="article-link">${article.title}</a>
+        <div class="card-content">
+          <h3 class="card-title">
+            <a href="article.html?id=${article.id}" class="article-link">${article.title}</a>
           </h3>
-          <p class="figma-card-excerpt">${article.excerpt}</p>
-          <div class="figma-card-meta">
+          <p class="card-excerpt">${article.excerpt}</p>
+          <div class="card-meta">
             <span class="card-date">${timeAgo}</span>
-            <a href="#article/${article.slug}" class="figma-read-more">Read More</a>
+            <a href="article.html?id=${article.id}" class="figma-read-more">Read More</a>
           </div>
         </div>
       </article>
@@ -371,7 +371,7 @@ class NewsRenderer {
             <div class="featured-content">
               <span class="category-badge category-${article.category}">${article.category}</span>
               <h2 class="featured-title">
-                <a href="#article/${article.slug}" class="article-link">${article.title}</a>
+                <a href="article.html?id=${article.id}" class="article-link">${article.title}</a>
               </h2>
               ${isMainFeatured ? `<p class="featured-excerpt">${article.excerpt}</p>` : ''}
               <div class="featured-meta">
@@ -523,7 +523,7 @@ class NewsRenderer {
         <div class="most-viewed-rank">${index + 1}</div>
         <div class="most-viewed-content">
           <h4 class="most-viewed-title">
-            <a href="#article/${article.slug}" class="article-link">${article.title}</a>
+            <a href="article.html?id=${article.id}" class="article-link">${article.title}</a>
           </h4>
           <div class="most-viewed-meta">
             <span class="most-viewed-views">${article.views || Math.floor(Math.random() * 5000 + 1000)}</span>

@@ -1,0 +1,46 @@
+{
+  "timestamp": "20250725_173607",
+  "tests": {
+    "homepage": {
+      "hero_cards_loaded": false,
+      "articles_loaded": false,
+      "sidebar_most_viewed": true,
+      "category_buttons": true,
+      "category_filtering_works": true,
+      "footer_present": true
+    },
+    "article": {
+      "article_title": true,
+      "article_body": true,
+      "article_image": true,
+      "breadcrumb": true,
+      "share_buttons": true,
+      "related_articles": false
+    },
+    "navigation": {},
+    "mobile": {
+      "mobile_menu_toggle": true,
+      "mobile_menu_visible": true,
+      "mobile_menu_opens": true,
+      "desktop_nav_hidden": true
+    }
+  },
+  "screenshots": [
+    "homepage_test_20250725_173607.png",
+    "article_test_20250725_173607.png",
+    "mobile_test_20250725_173607.png"
+  ],
+  "issues": [],
+  "performance": {
+    "total_load_time_ms": 43.799999952316284,
+    "dom_content_loaded_ms": 41.700000047683716,
+    "first_paint_ms": 52,
+    "resource_count": 32,
+    "measured_load_time_ms": 899.4250297546387,
+    "benchmarks": {
+      "load_under_3s": true,
+      "first_paint_under_1s": true,
+      "resource_count_reasonable": true
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "timestamp": "2025-07-25T18:23:16.055038",
+  "tests": {
+    "navigation": {
+      "politics": {
+        "clicked": true,
+        "active": true,
+        "articles": 0,
+        "status": "\u274c FAIL"
+      },
+      "business": {
+        "clicked": true,
+        "active": true,
+        "articles": 0,
+        "status": "\u274c FAIL"
+      },
+      "sports": {
+        "clicked": true,
+        "active": true,
+        "articles": 0,
+        "status": "\u274c FAIL"
+      },
+      "tech": {
+        "error": "Page.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"nav a[href='#tech'], a[data-category='tech'], .nav-link[onclick*='tech']\")\n",
+        "status": "\u274c FAIL"
+      },
+      "entertainment": {
+        "clicked": true,
+        "active": true,
+        "articles": 0,
+        "status": "\u274c FAIL"
+      }
+    },
+    "search": {
+      "politics": {
+        "error": "'ElementHandle' object has no attribute 'clear'",
+        "status": "\u274c FAIL"
+      },
+      "business": {
+        "error": "'ElementHandle' object has no attribute 'clear'",
+        "status": "\u274c FAIL"
+      },
+      "Nigeria": {
+        "error": "'ElementHandle' object has no attribute 'clear'",
+        "status": "\u274c FAIL"
+      }
+    },
+    "integration": {
+      "politics_articles": 0,
+      "search_results": 0,
+      "flow_works": true,
+      "status": "\u2705 PASS"
+    }
+  },
+  "screenshots": [
+    {
+      "name": "homepage",
+      "file": "test_homepage_182318.png",
+      "desc": "Initial homepage load"
+    },
+    {
+      "name": "navigation",
+      "file": "test_navigation_182330.png",
+      "desc": "Navigation links tested"
+    },
+    {
+      "name": "search",
+      "file": "test_search_182330.png",
+      "desc": "Search functionality tested"
+    },
+    {
+      "name": "integration",
+      "file": "test_integration_182333.png",
+      "desc": "Integration test completed"
+    }
+  ],
+  "summary": {
+    "total_tests": 9,
+    "passed": 1,
+    "success_rate": "11.1%",
+    "overall_status": "NEEDS ATTENTION"
+  }
+}

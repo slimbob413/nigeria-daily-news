@@ -1,0 +1,216 @@
+{
+  "timestamp": "2025-07-25T18:25:26.514224",
+  "tests": {
+    "navigation": {
+      "politics": {
+        "link_found": true,
+        "clicked": true,
+        "active_after_click": true,
+        "total_articles": 0,
+        "visible_articles": 0,
+        "category_articles": 0,
+        "filtering_works": true,
+        "status": "\u26a0\ufe0f NO ARTICLES"
+      },
+      "business": {
+        "link_found": true,
+        "clicked": true,
+        "active_after_click": true,
+        "total_articles": 0,
+        "visible_articles": 0,
+        "category_articles": 0,
+        "filtering_works": true,
+        "status": "\u26a0\ufe0f NO ARTICLES"
+      },
+      "sports": {
+        "link_found": true,
+        "clicked": true,
+        "active_after_click": true,
+        "total_articles": 0,
+        "visible_articles": 0,
+        "category_articles": 0,
+        "filtering_works": true,
+        "status": "\u26a0\ufe0f NO ARTICLES"
+      },
+      "technology": {
+        "error": "ElementHandle.click: Timeout 30000ms exceeded.\nCall log:\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is not stable\n  55 \u00d7 retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <a href=\"#\" class=\"nav-link\" data-category=\"entertainment\">Entertainment</a> from <li>\u2026</li> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n",
+        "status": "\u274c FAIL"
+      },
+      "entertainment": {
+        "link_found": true,
+        "clicked": true,
+        "active_after_click": true,
+        "total_articles": 0,
+        "visible_articles": 0,
+        "category_articles": 0,
+        "filtering_works": true,
+        "status": "\u26a0\ufe0f NO ARTICLES"
+      },
+      "all": {
+        "clicked": true,
+        "active": true,
+        "articles_shown": 0,
+        "status": "\u26a0\ufe0f NO ARTICLES"
+      }
+    },
+    "search": {
+      "politics": {
+        "query_entered": true,
+        "suggestions_count": 1,
+        "results_count": 0,
+        "no_results_message": true,
+        "expected": "some",
+        "status": "\u26a0\ufe0f NO RESULTS"
+      },
+      "business": {
+        "query_entered": true,
+        "suggestions_count": 1,
+        "results_count": 0,
+        "no_results_message": true,
+        "expected": "some",
+        "status": "\u26a0\ufe0f NO RESULTS"
+      },
+      "Nigeria": {
+        "query_entered": true,
+        "suggestions_count": 0,
+        "results_count": 0,
+        "no_results_message": true,
+        "expected": "some",
+        "status": "\u26a0\ufe0f NO RESULTS"
+      },
+      "nonexistentquery123": {
+        "query_entered": true,
+        "suggestions_count": 0,
+        "results_count": 0,
+        "no_results_message": true,
+        "expected": "none",
+        "status": "\u2705 PASS"
+      },
+      "button_test": {
+        "button_found": true,
+        "button_works": true,
+        "results_count": 0,
+        "status": "\u26a0\ufe0f NO RESULTS"
+      }
+    },
+    "integration": {
+      "nav_search_nav": {
+        "politics_articles": 0,
+        "search_results": 0,
+        "business_articles": 0,
+        "flow_completed": true,
+        "status": "\u2705 PASS"
+      }
+    },
+    "mobile": {
+      "toggle_found": true,
+      "menu_opens": true,
+      "nav_links_count": 8,
+      "status": "\u2705 PASS"
+    }
+  },
+  "screenshots": [
+    {
+      "name": "homepage_loaded",
+      "file": "corrected_homepage_loaded_182541.png",
+      "description": "Homepage: 0/0 articles visible",
+      "timestamp": "182541"
+    },
+    {
+      "name": "nav_politics",
+      "file": "corrected_nav_politics_182544.png",
+      "description": "Politics clicked: 0 visible, 0 category articles",
+      "timestamp": "182544"
+    },
+    {
+      "name": "nav_business",
+      "file": "corrected_nav_business_182548.png",
+      "description": "Business clicked: 0 visible, 0 category articles",
+      "timestamp": "182548"
+    },
+    {
+      "name": "nav_sports",
+      "file": "corrected_nav_sports_182551.png",
+      "description": "Sports clicked: 0 visible, 0 category articles",
+      "timestamp": "182551"
+    },
+    {
+      "name": "nav_entertainment",
+      "file": "corrected_nav_entertainment_182624.png",
+      "description": "Entertainment clicked: 0 visible, 0 category articles",
+      "timestamp": "182624"
+    },
+    {
+      "name": "nav_all",
+      "file": "corrected_nav_all_182628.png",
+      "description": "All articles: 0 visible",
+      "timestamp": "182628"
+    },
+    {
+      "name": "search_politics",
+      "file": "corrected_search_politics_182633.png",
+      "description": "Search 'politics': 0 results, 1 suggestions",
+      "timestamp": "182633"
+    },
+    {
+      "name": "search_business",
+      "file": "corrected_search_business_182638.png",
+      "description": "Search 'business': 0 results, 1 suggestions",
+      "timestamp": "182638"
+    },
+    {
+      "name": "search_Nigeria",
+      "file": "corrected_search_Nigeria_182643.png",
+      "description": "Search 'Nigeria': 0 results, 0 suggestions",
+      "timestamp": "182643"
+    },
+    {
+      "name": "search_nonexistentquery123",
+      "file": "corrected_search_nonexistentquery123_182648.png",
+      "description": "Search 'nonexistentquery123': 0 results, 0 suggestions",
+      "timestamp": "182648"
+    },
+    {
+      "name": "search_button",
+      "file": "corrected_search_button_182651.png",
+      "description": "Search button: 0 results",
+      "timestamp": "182651"
+    },
+    {
+      "name": "integration_flow",
+      "file": "corrected_integration_flow_182701.png",
+      "description": "Integration: Politics(0) \u2192 Search(0) \u2192 Business(0)",
+      "timestamp": "182701"
+    },
+    {
+      "name": "mobile_view",
+      "file": "corrected_mobile_view_182704.png",
+      "description": "Mobile viewport loaded",
+      "timestamp": "182704"
+    },
+    {
+      "name": "mobile_menu_open",
+      "file": "corrected_mobile_menu_open_182706.png",
+      "description": "Mobile menu opened",
+      "timestamp": "182706"
+    },
+    {
+      "name": "final_state",
+      "file": "corrected_final_state_182709.png",
+      "description": "Final test state - 16.7% passed",
+      "timestamp": "182709"
+    }
+  ],
+  "issues": [
+    "Navigation Technology: ElementHandle.click: Timeout 30000ms exceeded.\nCall log:\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n    - retrying click action\n      - waiting 100ms\n    - waiting for element to be visible, enabled and stable\n    - element is not stable\n  55 \u00d7 retrying click action\n       - waiting 500ms\n       - waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <a href=\"#\" class=\"nav-link\" data-category=\"entertainment\">Entertainment</a> from <li>\u2026</li> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms\n"
+  ],
+  "recommendations": [],
+  "summary": {
+    "total_tests": 12,
+    "passed_tests": 2,
+    "success_rate": "16.7%",
+    "overall_status": "CRITICAL",
+    "screenshots_taken": 15,
+    "issues_found": 1
+  }
+}

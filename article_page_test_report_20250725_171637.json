@@ -1,0 +1,248 @@
+{
+  "timestamp": "2025-07-25T17:16:16.733988",
+  "tests": [
+    {
+      "name": "Page Title",
+      "status": "passed",
+      "message": "Title: Naira Strengthens to \u20a6750/$1 as CBN Implements New Currency Policies - Nigeria Daily News",
+      "timestamp": "2025-07-25T17:16:21.759897",
+      "details": {}
+    },
+    {
+      "name": "Main Content Area",
+      "status": "passed",
+      "message": "Article main container is visible",
+      "timestamp": "2025-07-25T17:16:21.769424",
+      "details": {}
+    },
+    {
+      "name": "Header",
+      "status": "passed",
+      "message": "Header is visible",
+      "timestamp": "2025-07-25T17:16:21.771236",
+      "details": {}
+    },
+    {
+      "name": "Footer",
+      "status": "passed",
+      "message": "Footer is visible",
+      "timestamp": "2025-07-25T17:16:21.772383",
+      "details": {}
+    },
+    {
+      "name": "Breadcrumb Structure",
+      "status": "passed",
+      "message": "Found 3 breadcrumb items",
+      "timestamp": "2025-07-25T17:16:21.774251",
+      "details": {}
+    },
+    {
+      "name": "Breadcrumb Home Link",
+      "status": "passed",
+      "message": "Home link present",
+      "timestamp": "2025-07-25T17:16:21.775071",
+      "details": {}
+    },
+    {
+      "name": "Breadcrumb Category",
+      "status": "passed",
+      "message": "Category: business",
+      "timestamp": "2025-07-25T17:16:21.776813",
+      "details": {}
+    },
+    {
+      "name": "Article Title",
+      "status": "passed",
+      "message": "Title loaded: Naira Strengthens to \u20a6750/$1 as CBN Implements New...",
+      "timestamp": "2025-07-25T17:16:23.788097",
+      "details": {}
+    },
+    {
+      "name": "Article Excerpt",
+      "status": "passed",
+      "message": "Excerpt loaded",
+      "timestamp": "2025-07-25T17:16:23.789821",
+      "details": {}
+    },
+    {
+      "name": "Category Badge",
+      "status": "passed",
+      "message": "Category: business",
+      "timestamp": "2025-07-25T17:16:23.791332",
+      "details": {}
+    },
+    {
+      "name": "Author Name",
+      "status": "passed",
+      "message": "Author: Chioma Okafor",
+      "timestamp": "2025-07-25T17:16:23.793071",
+      "details": {}
+    },
+    {
+      "name": "Author Avatar",
+      "status": "warning",
+      "message": "Using placeholder avatar",
+      "timestamp": "2025-07-25T17:16:23.794765",
+      "details": {}
+    },
+    {
+      "name": "Article Header",
+      "status": "failed",
+      "message": "'warning'",
+      "timestamp": "2025-07-25T17:16:23.794769",
+      "details": {}
+    },
+    {
+      "name": "Featured Image",
+      "status": "warning",
+      "message": "Using placeholder image",
+      "timestamp": "2025-07-25T17:16:25.807846",
+      "details": {}
+    },
+    {
+      "name": "Article Body Content",
+      "status": "failed",
+      "message": "'warning'",
+      "timestamp": "2025-07-25T17:16:25.807864",
+      "details": {}
+    },
+    {
+      "name": "Article Tags",
+      "status": "passed",
+      "message": "Found 5 tags",
+      "timestamp": "2025-07-25T17:16:27.818383",
+      "details": {}
+    },
+    {
+      "name": "Tag Content",
+      "status": "passed",
+      "message": "Tags: naira, cbn, forex, economy, dollar",
+      "timestamp": "2025-07-25T17:16:27.831162",
+      "details": {}
+    },
+    {
+      "name": "Social Share Buttons",
+      "status": "passed",
+      "message": "All 4 share buttons present",
+      "timestamp": "2025-07-25T17:16:27.839190",
+      "details": {}
+    },
+    {
+      "name": "Share Button Structure",
+      "status": "passed",
+      "message": "Share buttons properly structured",
+      "timestamp": "2025-07-25T17:16:27.839663",
+      "details": {}
+    },
+    {
+      "name": "Related Articles",
+      "status": "passed",
+      "message": "Found 1 related articles",
+      "timestamp": "2025-07-25T17:16:30.846929",
+      "details": {}
+    },
+    {
+      "name": "Most Viewed Articles",
+      "status": "passed",
+      "message": "Found 5 most viewed articles",
+      "timestamp": "2025-07-25T17:16:30.850107",
+      "details": {}
+    },
+    {
+      "name": "Newsletter Signup",
+      "status": "passed",
+      "message": "Newsletter form present",
+      "timestamp": "2025-07-25T17:16:30.853009",
+      "details": {}
+    },
+    {
+      "name": "More Articles Section",
+      "status": "passed",
+      "message": "Found 6 additional articles",
+      "timestamp": "2025-07-25T17:16:33.866202",
+      "details": {}
+    },
+    {
+      "name": "Tablet Layout",
+      "status": "passed",
+      "message": "Sidebar visible on tablet",
+      "timestamp": "2025-07-25T17:16:34.905832",
+      "details": {}
+    },
+    {
+      "name": "Mobile Menu Button",
+      "status": "passed",
+      "message": "Mobile menu button visible",
+      "timestamp": "2025-07-25T17:16:36.230399",
+      "details": {}
+    },
+    {
+      "name": "Mobile Text Layout",
+      "status": "passed",
+      "message": "Article title properly sized",
+      "timestamp": "2025-07-25T17:16:36.251637",
+      "details": {}
+    },
+    {
+      "name": "Page Load Performance",
+      "status": "passed",
+      "message": "Load time: 1.02s",
+      "timestamp": "2025-07-25T17:16:37.477065",
+      "details": {}
+    },
+    {
+      "name": "Skip Link",
+      "status": "passed",
+      "message": "Skip link present for accessibility",
+      "timestamp": "2025-07-25T17:16:37.482013",
+      "details": {}
+    },
+    {
+      "name": "ARIA Labels",
+      "status": "passed",
+      "message": "Found 12 elements with ARIA labels",
+      "timestamp": "2025-07-25T17:16:37.482663",
+      "details": {}
+    },
+    {
+      "name": "Semantic HTML",
+      "status": "passed",
+      "message": "Found 4 semantic elements",
+      "timestamp": "2025-07-25T17:16:37.486766",
+      "details": {}
+    }
+  ],
+  "summary": {
+    "total": 30,
+    "passed": 26,
+    "failed": 2,
+    "warnings": 0
+  },
+  "screenshots": [
+    {
+      "name": "desktop_view",
+      "device_type": "desktop",
+      "filename": "article_page_desktop_desktop_view_20250725_171620.png",
+      "timestamp": "20250725_171620"
+    },
+    {
+      "name": "tablet_view",
+      "device_type": "tablet",
+      "filename": "article_page_tablet_tablet_view_20250725_171634.png",
+      "timestamp": "20250725_171634"
+    },
+    {
+      "name": "mobile_view",
+      "device_type": "mobile",
+      "filename": "article_page_mobile_mobile_view_20250725_171636.png",
+      "timestamp": "20250725_171636"
+    }
+  ],
+  "performance": {
+    "page_load_time": 1.0223970413208008,
+    "dom_content_loaded": 0.2999999523162842,
+    "load_complete": 0,
+    "first_paint": 40,
+    "first_contentful_paint": 40
+  }
+}

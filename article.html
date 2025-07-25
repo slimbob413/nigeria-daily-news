@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article Title - Nigeria Daily News</title>
+    <meta name="description" content="Read the full article on Nigeria Daily News">
+    
+    <!-- Optimized Stylesheets -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/landing-template-1.css">
+    <link rel="stylesheet" href="css/image-enhancements.css">
+    <link rel="stylesheet" href="css/card-enhancements.css">
+    <link rel="stylesheet" href="css/smooth-animations.css">
+    
+    <!-- Professional Enhancement Stylesheets -->
+    <link rel="stylesheet" href="css/premium-typography.css">
+    <link rel="stylesheet" href="css/premium-visual.css">
+    <link rel="stylesheet" href="css/professional-enhancements.css">
+    <link rel="stylesheet" href="css/accessibility-enhancements.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/article-page.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#article-content" class="skip-link">Skip to article content</a>
+    
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen hidden">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading article...</p>
+        </div>
+    </div>
+
+    <!-- Landing-Page-Template-1 Header -->
+    <header id="mainHeader" class="landing-header">
+        <div class="container">
+            <div class="header-content">
+                <!-- Logo -->
+                <div class="header-logo">
+                    <a href="index.html">
+                        <img src="images/logo.svg" alt="Nigeria Daily News" class="brand-logo-img">
+                    </a>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="header-nav">
+                    <ul class="nav-menu">
+                        <li><a href="index.html" class="nav-link">Home</a></li>
+                        <li><a href="#" class="nav-link">Politics</a></li>
+                        <li><a href="#" class="nav-link">Business</a></li>
+                        <li><a href="#" class="nav-link">Sports</a></li>
+                        <li><a href="#" class="nav-link">Tech</a></li>
+                        <li><a href="#" class="nav-link">Entertainment</a></li>
+                    </ul>
+                </nav>
+                
+                <!-- Header Actions -->
+                <div class="header-actions">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search news..." aria-label="Search">
+                        <button class="search-button" type="button">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobileMenuToggle" class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Article Content -->
+    <main id="article-content" class="article-main" role="main">
+        <div class="container">
+            <div class="article-layout">
+                <!-- Article Content -->
+                <article class="article-content">
+                    <!-- Breadcrumb -->
+                    <nav class="breadcrumb" aria-label="Breadcrumb">
+                        <ol class="breadcrumb-list">
+                            <li><a href="index.html" class="breadcrumb-link">Home</a></li>
+                            <li><span class="breadcrumb-separator">›</span></li>
+                            <li><span id="articleCategory" class="breadcrumb-current">Category</span></li>
+                        </ol>
+                    </nav>
+                    
+                    <!-- Article Header -->
+                    <header class="article-header">
+                        <div id="articleCategoryBadge" class="article-category-badge">Category</div>
+                        <h1 id="articleTitle" class="article-title">Article Title</h1>
+                        <p id="articleExcerpt" class="article-excerpt">Article excerpt will be loaded here...</p>
+                        
+                        <div class="article-meta">
+                            <div class="article-author">
+                                <img id="authorAvatar" src="images/avatar-placeholder.svg" alt="Author" class="author-avatar">
+                                <div class="author-info">
+                                    <span id="authorName" class="author-name">Author Name</span>
+                                    <span id="authorBio" class="author-bio">Author Bio</span>
+                                </div>
+                            </div>
+                            <div class="article-publish-info">
+                                <time id="publishDate" class="publish-date">Date</time>
+                                <span class="read-time" id="readTime">5 min read</span>
+                                <span class="article-views" id="articleViews">1,234 views</span>
+                            </div>
+                        </div>
+                    </header>
+                    
+                    <!-- Featured Image -->
+                    <div class="article-image-container">
+                        <img id="articleImage" src="images/placeholder.svg" alt="Article Image" class="article-featured-image">
+                        <div id="imageCaption" class="image-caption">Image caption will be loaded here</div>
+                    </div>
+                    
+                    <!-- Article Body -->
+                    <div id="articleBody" class="article-body">
+                        <!-- Article content will be loaded here -->
+                    </div>
+                    
+                    <!-- Article Tags -->
+                    <div class="article-tags">
+                        <h3 class="tags-title">Related Topics</h3>
+                        <div id="articleTags" class="tags-list">
+                            <!-- Tags will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Social Share -->
+                    <div class="article-share">
+                        <h3 class="share-title">Share this article</h3>
+                        <div class="share-buttons">
+                            <button class="share-btn share-facebook" aria-label="Share on Facebook">
+                                <span class="share-icon">f</span>
+                                <span class="share-text">Facebook</span>
+                            </button>
+                            <button class="share-btn share-twitter" aria-label="Share on Twitter">
+                                <span class="share-icon">𝕏</span>
+                                <span class="share-text">Twitter</span>
+                            </button>
+                            <button class="share-btn share-whatsapp" aria-label="Share on WhatsApp">
+                                <span class="share-icon">📱</span>
+                                <span class="share-text">WhatsApp</span>
+                            </button>
+                            <button class="share-btn share-copy" aria-label="Copy link">
+                                <span class="share-icon">🔗</span>
+                                <span class="share-text">Copy Link</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Article Sidebar -->
+                <aside class="article-sidebar sidebar" role="complementary">
+                    <!-- Related Articles -->
+                    <div class="sidebar-widget">
+                        <h3 class="sidebar-widget-title">Related Articles</h3>
+                        <div id="relatedArticles" class="related-articles-list">
+                            <!-- Related articles will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Most Viewed Articles -->
+                    <div class="sidebar-widget">
+                        <h3 class="sidebar-widget-title">Most Viewed</h3>
+                        <ol id="mostViewedList" class="most-viewed-list">
+                            <!-- Most viewed articles will be loaded here -->
+                        </ol>
+                    </div>
+                    
+                    <!-- Newsletter Signup -->
+                    <div class="sidebar-widget sidebar-newsletter">
+                        <h3 class="sidebar-widget-title">Stay Updated</h3>
+                        <p class="newsletter-description">Get the latest Nigeria news delivered to your inbox</p>
+                        <form class="newsletter-form">
+                            <input type="email" class="newsletter-input" placeholder="Enter your email" required>
+                            <button type="submit" class="newsletter-btn">Subscribe</button>
+                        </form>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Related Articles Section -->
+    <section class="more-articles-section">
+        <div class="container">
+            <h2 class="section-title">More Articles You Might Like</h2>
+            <div id="moreArticlesGrid" class="articles-grid">
+                <!-- More articles will be loaded here -->
+            </div>
+        </div>
+    </section>
+    
+    <!-- Figma Footer -->
+    <footer id="mainFooter" class="figma-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Logo Column -->
+                <div class="footer-column">
+                    <h3 class="footer-logo">Nigeria Daily News</h3>
+                    <p class="footer-address">
+                        info@nigeriadaily.com
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="Facebook">f</a>
+                        <a href="#" aria-label="Twitter">𝕏</a>
+                        <a href="#" aria-label="Instagram">📷</a>
+                        <a href="#" aria-label="YouTube">📺</a>
+                    </div>
+                </div>
+                
+                <!-- Links Column -->
+                <div class="footer-column">
+                    <h4 class="footer-title">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">About Us</a></li>
+                        <li><a href="#" class="footer-link">Contact</a></li>
+                        <li><a href="#" class="footer-link">Privacy Policy</a></li>
+                        <li><a href="#" class="footer-link">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Newsletter Column -->
+                <div class="footer-column">
+                    <h4 class="footer-title">Newsletter</h4>
+                    <div class="footer-newsletter">
+                        <input type="email" class="footer-newsletter-input" placeholder="Your email">
+                        <button class="footer-newsletter-btn">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="footer-bottom-content">
+                    <p class="footer-copyright">© 2024 Nigeria Daily News. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Mobile Menu -->
+    <div id="mobileMenuOverlay" class="mobile-menu-overlay hidden"></div>
+    <div id="mobileMenu" class="mobile-menu">
+        <div class="mobile-menu-header">
+            <h3 class="nav-logo">Nigeria<span>Daily</span></h3>
+            <button id="mobileMenuClose" class="mobile-menu-close" aria-label="Close menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <nav id="mobileNavigation" class="mobile-navigation">
+            <!-- Mobile navigation items will be loaded here -->
+        </nav>
+    </div>
+    
+    <!-- Status Region for Screen Readers -->
+    <div id="statusRegion" class="status-region" role="status" aria-live="polite" aria-atomic="true"></div>
+    
+    <!-- JavaScript -->
+    <script type="module" src="js/article.js"></script>
+</body>
+</html>
