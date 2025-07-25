@@ -219,6 +219,16 @@ class NewsRenderer {
       container.innerHTML = articlesHTML;
     }
     
+    // Add professional stagger animation
+    if (this.renderingOptions.animations) {
+      container.classList.add('stagger-animation');
+      
+      // Remove stagger class after animations complete
+      setTimeout(() => {
+        container.classList.remove('stagger-animation');
+      }, 1000);
+    }
+    
     if (this.renderingOptions.lazyLoading) {
       this._setupLazyLoading(container);
     }

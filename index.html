@@ -14,6 +14,12 @@
     <link rel="stylesheet" href="css/card-enhancements.css">
     <link rel="stylesheet" href="css/smooth-animations.css">
     
+    <!-- Professional Enhancement Stylesheets -->
+    <link rel="stylesheet" href="css/premium-typography.css">
+    <link rel="stylesheet" href="css/premium-visual.css">
+    <link rel="stylesheet" href="css/professional-enhancements.css">
+    <link rel="stylesheet" href="css/accessibility-enhancements.css">
+    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
@@ -23,6 +29,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
     <!-- Loading Screen -->
     <div id="loadingScreen" class="loading-screen">
         <div class="loading-spinner">
@@ -99,7 +108,7 @@
     </section>
     
     <!-- Main News Grid -->
-    <main id="mainContent" class="main-content">
+    <main id="main-content" class="main-content" role="main" aria-label="News articles">
         <div class="container">
             <!-- Loading State -->
             <div id="articlesLoading" class="articles-loading hidden">
@@ -109,7 +118,7 @@
             </div>
             
             <!-- Articles Grid -->
-            <div id="articlesGrid" class="articles-grid">
+            <div id="articlesGrid" class="articles-grid" role="feed" aria-label="Latest news articles" aria-live="polite">
                 <!-- News articles will be loaded here -->
             </div>
             
@@ -251,6 +260,9 @@
     
     <!-- Toast Notifications -->
     <div id="toastContainer" class="toast-container"></div>
+    
+    <!-- Status Region for Screen Readers -->
+    <div id="statusRegion" class="status-region" role="status" aria-live="polite" aria-atomic="true"></div>
     
     <!-- JavaScript -->
     <script type="module" src="js/app.js"></script>
