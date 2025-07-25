@@ -8,7 +8,8 @@ import {
   authors, 
   breakingNews, 
   navigationItems, 
-  footerLinks 
+  footerLinks,
+  trendingTopics 
 } from '../data/nigeriaNews.js';
 
 /**
@@ -306,6 +307,65 @@ class MockNewsService {
       
     } catch (error) {
       throw new Error(`Failed to fetch navigation: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get most viewed articles
+   */
+  async getMostViewedArticles(limit = 5) {
+    const cacheKey = `most_viewed_${limit}`;
+    const cached = this._getCached(cacheKey);
+    if (cached) return cached;
+
+    try {
+      // Sort articles by views (simulate view counts)
+      const articlesWithViews = articles.map(article => ({
+        ...article,
+        views: article.views || Math.floor(Math.random() * 10000 + 1000)
+      })).sort((a, b) => b.views - a.views);
+
+      const result = {
+        articles: articlesWithViews.slice(0, limit),
+        meta: {
+          timestamp: new Date().toISOString(),
+          source: 'MockNewsService',
+          total: articlesWithViews.length
+        }
+      };
+      
+      const response = await this._simulateApiCall(result);
+      this._setCached(cacheKey, response);
+      return response;
+      
+    } catch (error) {
+      throw new Error(`Failed to fetch most viewed articles: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get trending topics
+   */
+  async getTrendingTopics() {
+    const cacheKey = 'trending_topics';
+    const cached = this._getCached(cacheKey);
+    if (cached) return cached;
+
+    try {
+      const result = {
+        topics: trendingTopics,
+        meta: {
+          timestamp: new Date().toISOString(),
+          source: 'MockNewsService'
+        }
+      };
+      
+      const response = await this._simulateApiCall(result);
+      this._setCached(cacheKey, response);
+      return response;
+      
+    } catch (error) {
+      throw new Error(`Failed to fetch trending topics: ${error.message}`);
     }
   }
 

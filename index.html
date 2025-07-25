@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/premium-visual.css">
     <link rel="stylesheet" href="css/professional-enhancements.css">
     <link rel="stylesheet" href="css/accessibility-enhancements.css">
+    <link rel="stylesheet" href="css/sidebar.css">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -110,24 +111,63 @@
     <!-- Main News Grid -->
     <main id="main-content" class="main-content" role="main" aria-label="News articles">
         <div class="container">
-            <!-- Loading State -->
-            <div id="articlesLoading" class="articles-loading hidden">
-                <div class="skeleton-grid">
-                    <!-- Skeleton cards will be generated here -->
+            <div class="main-content-grid">
+                <!-- Main Content Area -->
+                <div class="content-main">
+                    <!-- Loading State -->
+                    <div id="articlesLoading" class="articles-loading hidden">
+                        <div class="skeleton-grid">
+                            <!-- Skeleton cards will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Articles Grid -->
+                    <div id="articlesGrid" class="articles-grid" role="feed" aria-label="Latest news articles" aria-live="polite">
+                        <!-- News articles will be loaded here -->
+                    </div>
+                    
+                    <!-- Load More -->
+                    <div id="loadMoreSection" class="load-more-section">
+                        <button id="loadMoreBtn" class="btn btn-primary load-more-btn">
+                            <span class="btn-text">Load More Articles</span>
+                            <div class="spinner hidden"></div>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            
-            <!-- Articles Grid -->
-            <div id="articlesGrid" class="articles-grid" role="feed" aria-label="Latest news articles" aria-live="polite">
-                <!-- News articles will be loaded here -->
-            </div>
-            
-            <!-- Load More -->
-            <div id="loadMoreSection" class="load-more-section">
-                <button id="loadMoreBtn" class="btn btn-primary load-more-btn">
-                    <span class="btn-text">Load More Articles</span>
-                    <div class="spinner hidden"></div>
-                </button>
+                
+                <!-- Sidebar -->
+                <aside class="content-sidebar sidebar" role="complementary" aria-label="Additional content">
+                    <!-- Most Viewed Articles -->
+                    <div class="sidebar-widget">
+                        <h3 class="sidebar-widget-title">Most Viewed</h3>
+                        <ol id="mostViewedList" class="most-viewed-list">
+                            <!-- Most viewed articles will be loaded here -->
+                        </ol>
+                    </div>
+                    
+                    <!-- Trending Topics -->
+                    <div class="sidebar-widget">
+                        <h3 class="sidebar-widget-title">Trending Topics</h3>
+                        <div id="trendingTopics" class="trending-topics">
+                            <!-- Trending topics will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Newsletter Signup -->
+                    <div class="sidebar-widget sidebar-newsletter">
+                        <h3 class="sidebar-widget-title">Stay Updated</h3>
+                        <p class="newsletter-description">Get the latest Nigeria news delivered to your inbox</p>
+                        <form class="newsletter-form">
+                            <input type="email" class="newsletter-input" placeholder="Enter your email" required>
+                            <button type="submit" class="newsletter-btn">Subscribe</button>
+                        </form>
+                        <div class="social-links">
+                            <a href="#" class="social-link" aria-label="Facebook">f</a>
+                            <a href="#" class="social-link" aria-label="Twitter">𝕏</a>
+                            <a href="#" class="social-link" aria-label="Instagram">📷</a>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </div>
     </main>

@@ -227,10 +227,26 @@
   border-color: var(--brand-primary);
 }
 
-/* Main Content */
+/* Main Content with Sidebar Layout */
 .main-content {
   padding: var(--spacing-12) 0;
   background-color: var(--bg-primary);
+}
+
+.main-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--spacing-12);
+  align-items: start;
+}
+
+.content-main {
+  min-width: 0; /* Prevent grid overflow */
+}
+
+.content-sidebar {
+  position: sticky;
+  top: calc(var(--spacing-20) + 60px); /* Account for header height */
 }
 
 .articles-grid {
@@ -298,6 +314,16 @@
 
 /* Responsive Design */
 @media (max-width: 1024px) {
+  .main-content-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-8);
+  }
+  
+  .content-sidebar {
+    position: static;
+    order: -1; /* Show sidebar above content on mobile */
+  }
+  
   .articles-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: var(--spacing-6);

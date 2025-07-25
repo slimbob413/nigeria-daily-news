@@ -13,6 +13,17 @@ export const categories = [
   { id: 'education', name: 'Education', slug: 'education' }
 ];
 
+export const trendingTopics = [
+  { id: 'naira-exchange', name: 'Naira Exchange', slug: 'naira-exchange' },
+  { id: 'election-updates', name: 'Election Updates', slug: 'election-updates' },
+  { id: 'lagos-traffic', name: 'Lagos Traffic', slug: 'lagos-traffic' },
+  { id: 'fuel-subsidy', name: 'Fuel Subsidy', slug: 'fuel-subsidy' },
+  { id: 'afcon-2024', name: 'AFCON 2024', slug: 'afcon-2024' },
+  { id: 'nollywood', name: 'Nollywood', slug: 'nollywood' },
+  { id: 'crypto-regulation', name: 'Crypto Regulation', slug: 'crypto-regulation' },
+  { id: 'infrastructure', name: 'Infrastructure', slug: 'infrastructure' }
+];
+
 export const authors = [
   {
     id: 'adewale-johnson',

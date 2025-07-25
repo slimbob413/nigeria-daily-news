@@ -138,25 +138,11 @@
   transform: translateY(-1px);
 }
 
-/* Premium Hero Section */
+/* Clean Hero Section */
 .landing-hero {
-  background: 
-    radial-gradient(circle at 20% 80%, rgba(30, 64, 175, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
-    var(--gradient-neutral);
+  background: transparent;
   position: relative;
   overflow: hidden;
-}
-
-.landing-hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23e2e8f0" fill-opacity="0.3"><path d="M30 0l30 30-30 30L0 30z"/></g></svg>') repeat;
-  opacity: 0.05;
 }
 
 /* Enhanced Category Navigation */

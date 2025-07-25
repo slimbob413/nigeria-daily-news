@@ -512,6 +512,45 @@ class NewsRenderer {
   }
 
   /**
+   * Render most viewed articles in sidebar
+   */
+  renderMostViewed(articles) {
+    const container = document.getElementById('mostViewedList');
+    if (!container || !articles?.length) return;
+
+    const mostViewedHTML = articles.slice(0, 5).map((article, index) => `
+      <li class="most-viewed-item" data-article-id="${article.id}">
+        <div class="most-viewed-rank">${index + 1}</div>
+        <div class="most-viewed-content">
+          <h4 class="most-viewed-title">
+            <a href="#article/${article.slug}" class="article-link">${article.title}</a>
+          </h4>
+          <div class="most-viewed-meta">
+            <span class="most-viewed-views">${article.views || Math.floor(Math.random() * 5000 + 1000)}</span>
+            <span class="most-viewed-date">${this._getTimeAgo(article.publishedAt)}</span>
+          </div>
+        </div>
+      </li>
+    `).join('');
+    
+    container.innerHTML = mostViewedHTML;
+  }
+
+  /**
+   * Render trending topics in sidebar
+   */
+  renderTrendingTopics(topics) {
+    const container = document.getElementById('trendingTopics');
+    if (!container || !topics?.length) return;
+
+    const trendingHTML = topics.map(topic => `
+      <a href="#topic/${topic.slug}" class="trending-tag">${topic.name}</a>
+    `).join('');
+    
+    container.innerHTML = trendingHTML;
+  }
+
+  /**
    * Clear all content and states
    */
   clear() {

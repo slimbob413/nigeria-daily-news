@@ -52,13 +52,20 @@
 
 .figma-card-content {
   padding: var(--spacing-6);
+  margin: 0;
+}
+
+.figma-card-content > * {
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .figma-card-title {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
-  margin-bottom: var(--spacing-3);
+  margin: 0 0 var(--spacing-3) 0;
+  padding: 0;
   color: var(--text-primary);
 }
 
@@ -76,7 +83,8 @@
   font-size: var(--font-size-base);
   line-height: var(--line-height-relaxed);
   color: var(--text-secondary);
-  margin-bottom: var(--spacing-4);
+  margin: 0 0 var(--spacing-4) 0;
+  padding: 0;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -89,6 +97,8 @@
   align-items: center;
   font-size: var(--font-size-sm);
   color: var(--text-tertiary);
+  margin: 0;
+  padding: 0;
 }
 
 .card-date {

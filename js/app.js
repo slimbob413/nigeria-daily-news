@@ -134,11 +134,12 @@ class App {
         this.loadFeaturedArticles()
       ]);
 
-      // Load main articles
-      await this.loadArticles();
-      
-      // Load footer
-      await this.loadFooter();
+      // Load main articles and sidebar content in parallel
+      await Promise.allSettled([
+        this.loadArticles(),
+        this.loadSidebarContent(),
+        this.loadFooter()
+      ]);
       
       console.log('📄 Initial content loaded successfully');
       
@@ -270,6 +271,34 @@ class App {
     } catch (error) {
       this.errorHandler.handleError(error, {
         operation: 'load_footer',
+        silent: true
+      });
+    }
+  }
+
+  /**
+   * Load sidebar content (most viewed articles and trending topics)
+   */
+  async loadSidebarContent() {
+    try {
+      const [mostViewedResponse, trendingResponse] = await Promise.allSettled([
+        this.newsService.getMostViewedArticles(5),
+        this.newsService.getTrendingTopics()
+      ]);
+
+      if (mostViewedResponse.status === 'fulfilled') {
+        this.renderer.renderMostViewed(mostViewedResponse.value.articles);
+      }
+
+      if (trendingResponse.status === 'fulfilled') {
+        this.renderer.renderTrendingTopics(trendingResponse.value.topics);
+      }
+      
+      console.log('📊 Sidebar content loaded successfully');
+      
+    } catch (error) {
+      this.errorHandler.handleError(error, {
+        operation: 'load_sidebar',
         silent: true
       });
     }
