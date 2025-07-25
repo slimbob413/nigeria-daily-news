@@ -2,6 +2,11 @@
    Nigeria Daily News - Main Styles
    =================================== */
 
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+
 /* Custom Properties for Theming */
 :root {
   /* Brand Colors - Professional News Palette */
@@ -195,6 +200,11 @@ a:hover {
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 0 var(--spacing-6);
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
 }
 
 @media (max-width: 640px) {
