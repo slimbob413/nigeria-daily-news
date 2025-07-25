@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Articles Grid</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug-section { margin: 20px 0; border: 1px solid #ccc; padding: 15px; }
+        .code { background: #f5f5f5; padding: 10px; font-family: monospace; }
+        .status { padding: 5px 10px; margin: 5px 0; border-radius: 3px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <h1>Articles Grid Debug Page</h1>
+    
+    <div class="debug-section">
+        <h2>🔍 CSS Grid Status</h2>
+        <div id="cssStatus"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>📊 Articles Container Analysis</h2>
+        <div id="containerAnalysis"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>📰 Articles Data</h2>
+        <div id="articlesData"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>🎨 Computed Styles</h2>
+        <div id="computedStyles"></div>
+    </div>
+
+    <script>
+        function debugArticlesGrid() {
+            const cssStatusDiv = document.getElementById('cssStatus');
+            const containerDiv = document.getElementById('containerAnalysis');
+            const articlesDiv = document.getElementById('articlesData');
+            const stylesDiv = document.getElementById('computedStyles');
+            
+            // Check if main site is accessible
+            fetch('http://localhost:8001')
+                .then(response => response.text())
+                .then(html => {
+                    cssStatusDiv.innerHTML = '<div class="status success">✅ Main site is accessible</div>';
+                    
+                    // Check if articles-grid exists
+                    if (html.includes('articles-grid')) {
+                        cssStatusDiv.innerHTML += '<div class="status success">✅ articles-grid class found in HTML</div>';
+                    } else {
+                        cssStatusDiv.innerHTML += '<div class="status error">❌ articles-grid class NOT found in HTML</div>';
+                    }
+                    
+                    // Check CSS files
+                    const cssLinks = html.match(/href="([^"]*\.css[^"]*)"/g) || [];
+                    cssStatusDiv.innerHTML += `<div class="status info">📎 Found ${cssLinks.length} CSS links</div>`;
+                    cssLinks.forEach(link => {
+                        cssStatusDiv.innerHTML += `<div class="code">${link}</div>`;
+                    });
+                })
+                .catch(error => {
+                    cssStatusDiv.innerHTML = `<div class="status error">❌ Cannot access main site: ${error.message}</div>`;
+                });
+            
+            // Test CSS loading directly
+            fetch('http://localhost:8001/css/landing-template-1.css')
+                .then(response => response.text())
+                .then(css => {
+                    if (css.includes('.articles-grid')) {
+                        containerDiv.innerHTML = '<div class="status success">✅ landing-template-1.css contains .articles-grid styles</div>';
+                        
+                        // Extract the CSS rule
+                        const match = css.match(/\.articles-grid\s*\{([^}]+)\}/);
+                        if (match) {
+                            containerDiv.innerHTML += `<div class="code">CSS Rule: .articles-grid { ${match[1].trim()} }</div>`;
+                        }
+                    } else {
+                        containerDiv.innerHTML = '<div class="status error">❌ .articles-grid styles NOT found in CSS</div>';
+                    }
+                })
+                .catch(error => {
+                    containerDiv.innerHTML = `<div class="status error">❌ Cannot load CSS: ${error.message}</div>`;
+                });
+            
+            // Check if there are JavaScript errors by trying to load the main app
+            fetch('http://localhost:8001/js/app.js')
+                .then(response => response.text())
+                .then(js => {
+                    articlesDiv.innerHTML = '<div class="status success">✅ JavaScript app.js is accessible</div>';
+                    
+                    // Check if it imports mock service
+                    if (js.includes('MockNewsService')) {
+                        articlesDiv.innerHTML += '<div class="status success">✅ MockNewsService import found</div>';
+                    } else {
+                        articlesDiv.innerHTML += '<div class="status warning">⚠️ MockNewsService import not found</div>';
+                    }
+                })
+                .catch(error => {
+                    articlesDiv.innerHTML = `<div class="status error">❌ Cannot load JavaScript: ${error.message}</div>`;
+                });
+            
+            // Test CSS variables
+            stylesDiv.innerHTML = `
+                <div class="code">
+                Testing CSS variables:<br>
+                --spacing-8: ${getComputedStyle(document.documentElement).getPropertyValue('--spacing-8') || 'Not defined'}<br>
+                --spacing-12: ${getComputedStyle(document.documentElement).getPropertyValue('--spacing-12') || 'Not defined'}
+                </div>
+            `;
+        }
+        
+        // Run debug when page loads
+        window.onload = debugArticlesGrid;
+    </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Debug Test</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/landing-template-1.css">
+</head>
+<body>
+    <div class="container">
+        <h1>JavaScript Module Loading Test</h1>
+        <div id="debug-output"></div>
+        <div id="articlesGrid" class="articles-grid"></div>
+    </div>
+    
+    <script type="module">
+        const debugOutput = document.getElementById('debug-output');
+        const articlesGrid = document.getElementById('articlesGrid');
+        
+        async function testModuleLoading() {
+            try {
+                debugOutput.innerHTML += '<p>✅ ES6 Modules supported</p>';
+                
+                // Test individual imports
+                const mockNewsService = await import('./js/services/MockNewsService.js');
+                debugOutput.innerHTML += '<p>✅ MockNewsService imported</p>';
+                
+                const newsRenderer = await import('./js/services/NewsRenderer.js');
+                debugOutput.innerHTML += '<p>✅ NewsRenderer imported</p>';
+                
+                // Test data import
+                const nigeriaNews = await import('./js/data/nigeriaNews.js');
+                debugOutput.innerHTML += '<p>✅ Nigeria news data imported</p>';
+                debugOutput.innerHTML += `<p>📊 Found ${nigeriaNews.articles?.length || 0} articles</p>`;
+                
+                // Test article fetching
+                const articlesResponse = await mockNewsService.default.getArticles();
+                const articles = articlesResponse.articles || [];
+                debugOutput.innerHTML += `<p>✅ Fetched ${articles.length} articles from service</p>`;
+                
+                // Test rendering
+                newsRenderer.default.renderArticles(articles.slice(0, 6));
+                debugOutput.innerHTML += '<p>✅ Articles rendered to grid</p>';
+                
+                // Check grid children
+                setTimeout(() => {
+                    debugOutput.innerHTML += `<p>🔍 Grid has ${articlesGrid.children.length} child elements</p>`;
+                }, 100);
+                
+            } catch (error) {
+                debugOutput.innerHTML += `<p>❌ Error: ${error.message}</p>`;
+                console.error('Module loading error:', error);
+            }
+        }
+        
+        testModuleLoading();
+    </script>
+</body>
+</html>
