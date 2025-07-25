@@ -1,0 +1,11 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#dbeafe"/>
+<rect x="1" y="1" width="798" height="598" stroke="#3b82f6" stroke-width="2"/>
+<circle cx="400" cy="280" r="80" fill="#3b82f6"/>
+<circle cx="400" cy="280" r="70" fill="#ffffff"/>
+<circle cx="400" cy="280" r="60" fill="#3b82f6"/>
+<circle cx="400" cy="280" r="50" fill="#ffffff"/>
+<circle cx="400" cy="280" r="40" fill="#3b82f6"/>
+<circle cx="400" cy="280" r="30" fill="#ffffff"/>
+<text x="400" y="420" text-anchor="middle" fill="#1e40af" font-family="Arial, sans-serif" font-size="20" font-weight="bold">SPORTS</text>
+</svg>

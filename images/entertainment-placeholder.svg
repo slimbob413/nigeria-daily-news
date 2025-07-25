@@ -1,0 +1,13 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#fdf2f8"/>
+<rect x="1" y="1" width="798" height="598" stroke="#ec4899" stroke-width="2"/>
+<rect x="320" y="220" width="160" height="120" fill="#ec4899" rx="8"/>
+<circle cx="350" cy="260" r="15" fill="#ffffff"/>
+<polygon points="345,250 345,270 365,260" fill="#ec4899"/>
+<rect x="380" y="245" width="8" height="30" fill="#ffffff" rx="4"/>
+<rect x="395" y="240" width="8" height="40" fill="#ffffff" rx="4"/>
+<rect x="410" y="235" width="8" height="50" fill="#ffffff" rx="4"/>
+<rect x="425" y="245" width="8" height="30" fill="#ffffff" rx="4"/>
+<rect x="440" y="250" width="8" height="20" fill="#ffffff" rx="4"/>
+<text x="400" y="380" text-anchor="middle" fill="#be185d" font-family="Arial, sans-serif" font-size="18" font-weight="bold">ENTERTAINMENT</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#fef3c7"/>
+<rect x="1" y="1" width="798" height="598" stroke="#f59e0b" stroke-width="2"/>
+<rect x="320" y="200" width="160" height="200" fill="#f59e0b" rx="4"/>
+<rect x="340" y="220" width="120" height="80" fill="#ffffff" rx="2"/>
+<circle cx="400" cy="260" r="15" fill="#f59e0b"/>
+<text x="400" y="420" text-anchor="middle" fill="#92400e" font-family="Arial, sans-serif" font-size="20" font-weight="bold">POLITICS</text>
+</svg>

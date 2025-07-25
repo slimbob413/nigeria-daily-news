@@ -1,0 +1,10 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#dcfce7"/>
+<rect x="1" y="1" width="798" height="598" stroke="#22c55e" stroke-width="2"/>
+<rect x="300" y="200" width="200" height="180" fill="#22c55e" rx="8"/>
+<rect x="320" y="220" width="30" height="100" fill="#ffffff" rx="4"/>
+<rect x="360" y="240" width="30" height="80" fill="#ffffff" rx="4"/>
+<rect x="400" y="260" width="30" height="60" fill="#ffffff" rx="4"/>
+<rect x="440" y="230" width="30" height="90" fill="#ffffff" rx="4"/>
+<text x="400" y="420" text-anchor="middle" fill="#166534" font-family="Arial, sans-serif" font-size="20" font-weight="bold">BUSINESS</text>
+</svg>

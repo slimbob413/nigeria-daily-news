@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nigeria Daily News - Breaking News, Politics, Business & Sports</title>
+    <meta name="description" content="Get the latest Nigeria news, breaking stories, politics, business, sports, and entertainment news from across Nigeria.">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading Nigeria Daily News...</p>
+        </div>
+    </div>
+
+    <!-- Top Bar -->
+    <div id="topBar" class="top-bar">
+        <div class="container">
+            <div class="top-bar-content">
+                <div class="breaking-news" id="breakingNews">
+                    <!-- Breaking news will be loaded here -->
+                </div>
+                <div class="top-bar-meta">
+                    <span id="currentDate"></span>
+                    <span class="separator">|</span>
+                    <a href="#newsletter" class="subscribe-link">Subscribe</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navigation Header -->
+    <header id="mainHeader" class="header">
+        <div class="container">
+            <div class="header-content">
+                <!-- Logo -->
+                <div class="logo">
+                    <h1 class="nav-logo">Nigeria<span>Daily</span></h1>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <nav id="mainNavigation" class="nav-menu">
+                    <!-- Navigation items will be loaded here -->
+                </nav>
+                
+                <!-- Header Actions -->
+                <div class="header-actions">
+                    <!-- Search -->
+                    <div class="search-container">
+                        <div class="search-icon">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search Nigerian news..." aria-label="Search">
+                    </div>
+                    
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobileMenuToggle" class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section id="heroSection" class="hero-section">
+        <div class="container">
+            <div id="featuredArticles" class="featured-articles-grid">
+                <!-- Featured articles will be loaded here -->
+            </div>
+        </div>
+    </section>
+    
+    <!-- Filter Section -->
+    <section id="filterSection" class="filter-section">
+        <div class="container">
+            <div class="filter-controls">
+                <div id="categoryFilters" class="category-filters">
+                    <button class="category-filter active" data-category="all" aria-pressed="true">All News</button>
+                    <button class="category-filter" data-category="politics" aria-pressed="false">Politics</button>
+                    <button class="category-filter" data-category="business" aria-pressed="false">Business</button>
+                    <button class="category-filter" data-category="sports" aria-pressed="false">Sports</button>
+                    <button class="category-filter" data-category="entertainment" aria-pressed="false">Entertainment</button>
+                    <button class="category-filter" data-category="technology" aria-pressed="false">Technology</button>
+                    <button class="category-filter" data-category="health" aria-pressed="false">Health</button>
+                    <button class="category-filter" data-category="education" aria-pressed="false">Education</button>
+                </div>
+                <div class="sort-controls">
+                    <select id="sortSelect" class="sort-select">
+                        <option value="latest">Latest News</option>
+                        <option value="popular">Most Popular</option>
+                        <option value="trending">Trending</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main News Grid -->
+    <main id="mainContent" class="main-content">
+        <div class="container">
+            <!-- Loading State -->
+            <div id="articlesLoading" class="articles-loading hidden">
+                <div class="skeleton-grid">
+                    <!-- Skeleton cards will be generated here -->
+                </div>
+            </div>
+            
+            <!-- Articles Grid -->
+            <div id="articlesGrid" class="articles-grid">
+                <!-- News articles will be loaded here -->
+            </div>
+            
+            <!-- Load More -->
+            <div id="loadMoreSection" class="load-more-section">
+                <button id="loadMoreBtn" class="btn btn-primary load-more-btn">
+                    <span class="btn-text">Load More Articles</span>
+                    <div class="spinner hidden"></div>
+                </button>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-state-content">
+                    <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h3>No articles found</h3>
+                    <p>Try adjusting your search or filter criteria</p>
+                </div>
+            </div>
+            
+            <!-- Error State -->
+            <div id="errorState" class="error-state hidden">
+                <div class="error-content">
+                    <svg class="error-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h3>Something went wrong</h3>
+                    <p id="errorMessage">Failed to load articles. Please try again.</p>
+                    <button id="retryBtn" class="btn btn-secondary">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Newsletter Section -->
+    <section id="newsletterSection" class="newsletter-section">
+        <div class="container">
+            <div class="newsletter-content">
+                <h2>Stay Informed with Nigeria Daily</h2>
+                <p>Get the latest news delivered to your inbox every morning</p>
+                <form id="newsletterForm" class="newsletter-form">
+                    <div class="form-group">
+                        <input type="email" name="email" placeholder="Enter your email address" class="form-input" required>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-text">Subscribe</span>
+                            <div class="spinner hidden"></div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer id="mainFooter" class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <!-- Brand -->
+                <div class="footer-brand">
+                    <h3 class="nav-logo">Nigeria<span>Daily</span></h3>
+                    <p>Your trusted source for Nigerian news and information.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Facebook">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </a>
+                        <a href="#" aria-label="Twitter">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                            </svg>
+                        </a>
+                        <a href="#" aria-label="Instagram">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1112.324 0 6.162 6.162 0 01-12.324 0zM12 16a4 4 0 110-8 4 4 0 010 8zm4.965-10.405a1.44 1.44 0 112.881.001 1.44 1.44 0 01-2.881-.001z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Footer Links -->
+                <div id="footerLinks" class="footer-links">
+                    <!-- Footer navigation will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 Nigeria Daily. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Mobile Menu -->
+    <div id="mobileMenuOverlay" class="mobile-menu-overlay hidden"></div>
+    <div id="mobileMenu" class="mobile-menu">
+        <div class="mobile-menu-header">
+            <h3 class="nav-logo">Nigeria<span>Daily</span></h3>
+            <button id="mobileMenuClose" class="mobile-menu-close" aria-label="Close menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <nav id="mobileNavigation" class="mobile-navigation">
+            <!-- Mobile navigation items will be loaded here -->
+        </nav>
+    </div>
+    
+    <!-- Article Modal -->
+    <div id="articleModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <button id="modalClose" class="modal-close" aria-label="Close modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modalBody" class="modal-body">
+                <!-- Article content will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <!-- JavaScript -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

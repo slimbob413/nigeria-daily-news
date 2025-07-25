@@ -1,0 +1,7 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="800" height="600" fill="#f3f4f6"/>
+<rect x="1" y="1" width="798" height="598" stroke="#e5e7eb" stroke-width="2"/>
+<circle cx="400" cy="250" r="50" fill="#d1d5db"/>
+<path d="M350 280L400 230L450 280L500 230L550 280V350H250V280L300 230L350 280Z" fill="#d1d5db"/>
+<text x="400" y="420" text-anchor="middle" fill="#6b7280" font-family="Arial, sans-serif" font-size="24">News Image Placeholder</text>
+</svg>
