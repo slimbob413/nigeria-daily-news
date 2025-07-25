@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="css/card-enhancements.css">
     <link rel="stylesheet" href="css/nigeria-theme.css">
     <link rel="stylesheet" href="css/smooth-animations.css">
+    <link rel="stylesheet" href="css/figma-header.css">
+    <link rel="stylesheet" href="css/figma-layout.css">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -32,46 +34,36 @@
         </div>
     </div>
 
-    <!-- Top Bar -->
-    <div id="topBar" class="top-bar">
-        <div class="container">
-            <div class="top-bar-content">
-                <div class="breaking-news" id="breakingNews">
-                    <!-- Breaking news will be loaded here -->
-                </div>
-                <div class="top-bar-meta">
-                    <span id="currentDate"></span>
-                    <span class="separator">|</span>
-                    <a href="#newsletter" class="subscribe-link">Subscribe</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Navigation Header -->
-    <header id="mainHeader" class="header">
+    <!-- Landing-Page-Template-1 Header -->
+    <header id="mainHeader" class="landing-header">
         <div class="container">
             <div class="header-content">
                 <!-- Logo -->
-                <div class="logo">
-                    <h1 class="nav-logo">Nigeria<span>Daily</span></h1>
+                <div class="header-logo">
+                    <h1 class="brand-logo">Nigeria<span class="logo-accent">Daily</span></h1>
                 </div>
                 
-                <!-- Desktop Navigation -->
-                <nav id="mainNavigation" class="nav-menu">
-                    <!-- Navigation items will be loaded here -->
+                <!-- Navigation -->
+                <nav class="header-nav">
+                    <ul class="nav-menu">
+                        <li><a href="#" class="nav-link active">Home</a></li>
+                        <li><a href="#" class="nav-link">Politics</a></li>
+                        <li><a href="#" class="nav-link">Business</a></li>
+                        <li><a href="#" class="nav-link">Sports</a></li>
+                        <li><a href="#" class="nav-link">Tech</a></li>
+                        <li><a href="#" class="nav-link">Entertainment</a></li>
+                    </ul>
                 </nav>
                 
                 <!-- Header Actions -->
                 <div class="header-actions">
-                    <!-- Search -->
-                    <div class="search-container">
-                        <div class="search-icon">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search news..." aria-label="Search">
+                        <button class="search-button" type="button">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                             </svg>
-                        </div>
-                        <input type="text" id="searchInput" class="search-input" placeholder="Search Nigerian news..." aria-label="Search">
+                        </button>
                     </div>
                     
                     <!-- Mobile Menu Toggle -->
@@ -85,54 +77,119 @@
         </div>
     </header>
     
-    <!-- Hero Section -->
-    <section id="heroSection" class="hero-section">
+    <!-- Figma Hero Section -->
+    <section id="heroSection" class="figma-hero">
         <div class="container">
-            <div id="featuredArticles" class="featured-articles-grid">
-                <!-- Featured articles will be loaded here -->
+            <div class="hero-content">
+                <h1 class="hero-title">Somes Us</h1>
             </div>
         </div>
     </section>
     
-    <!-- Filter Section -->
-    <section id="filterSection" class="filter-section">
+    <!-- Figma Layout: Filter + Search Bar -->
+    <section class="figma-controls">
         <div class="container">
-            <div class="filter-controls">
-                <div id="categoryFilters" class="category-filters">
-                    <button class="category-filter active" data-category="all" aria-pressed="true">All News</button>
-                    <button class="category-filter" data-category="politics" aria-pressed="false">Politics</button>
-                    <button class="category-filter" data-category="business" aria-pressed="false">Business</button>
-                    <button class="category-filter" data-category="sports" aria-pressed="false">Sports</button>
-                    <button class="category-filter" data-category="entertainment" aria-pressed="false">Entertainment</button>
-                    <button class="category-filter" data-category="technology" aria-pressed="false">Technology</button>
-                    <button class="category-filter" data-category="health" aria-pressed="false">Health</button>
-                    <button class="category-filter" data-category="education" aria-pressed="false">Education</button>
-                </div>
-                <div class="sort-controls">
-                    <select id="sortSelect" class="sort-select">
-                        <option value="latest">Latest News</option>
-                        <option value="popular">Most Popular</option>
-                        <option value="trending">Trending</option>
+            <div class="controls-row">
+                <div class="filter-dropdown">
+                    <select id="categoryFilter" class="figma-select">
+                        <option value="all">Sometim</option>
+                        <option value="politics">Politics</option>
+                        <option value="business">Business</option>
+                        <option value="sports">Sports</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="technology">Technology</option>
                     </select>
                 </div>
+                <div class="search-bar-section">
+                    <input type="text" id="mainSearchInput" class="figma-search-bar" placeholder="Lorem">
+                    <button class="figma-search-button" type="button">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
     
-    <!-- Main News Grid -->
-    <main id="mainContent" class="main-content">
+    <!-- Figma Main Layout: Content + Sidebar -->
+    <main id="mainContent" class="figma-main-layout">
         <div class="container">
-            <!-- Loading State -->
-            <div id="articlesLoading" class="articles-loading hidden">
-                <div class="skeleton-grid">
-                    <!-- Skeleton cards will be generated here -->
+            <div class="layout-grid">
+                <!-- Main Content Area (70%) -->
+                <div class="main-content-area">
+                    <!-- Loading State -->
+                    <div id="articlesLoading" class="articles-loading hidden">
+                        <div class="skeleton-grid">
+                            <!-- Skeleton cards will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Articles Grid -->
+                    <div id="articlesGrid" class="figma-articles-grid">
+                        <!-- News articles will be loaded here -->
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="figma-pagination">
+                        <nav class="pagination-nav">
+                            <button class="page-btn" disabled>←</button>
+                            <button class="page-btn active">1</button>
+                            <button class="page-btn">2</button>
+                            <button class="page-btn">3</button>
+                            <button class="page-btn">4</button>
+                            <button class="page-btn">5</button>
+                            <button class="page-btn">→</button>
+                        </nav>
+                    </div>
                 </div>
+                
+                <!-- Sidebar (30%) -->
+                <aside class="figma-sidebar">
+                    <!-- Lorem Ipsum Widget -->
+                    <div class="sidebar-widget">
+                        <h3 class="widget-title">Lorem Ipsum</h3>
+                        <div class="widget-content">
+                            <p class="widget-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.</p>
+                            <button class="widget-btn">Submit</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Lorem Widget -->
+                    <div class="sidebar-widget">
+                        <h3 class="widget-title">Lorem</h3>
+                        <div class="widget-content">
+                            <div class="sidebar-links">
+                                <a href="#" class="sidebar-link">Lorem Ipsum</a>
+                                <a href="#" class="sidebar-link">Dolor Sit</a>
+                                <a href="#" class="sidebar-link">Amet Consectetur</a>
+                                <a href="#" class="sidebar-link">Adipiscing Elit</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Lorem Ipsum 2 Widget -->
+                    <div class="sidebar-widget">
+                        <h3 class="widget-title">Lorem Ipsum</h3>
+                        <div class="widget-content">
+                            <div class="newsletter-signup">
+                                <input type="email" class="newsletter-input" placeholder="Lorem">
+                                <button class="newsletter-btn">WebApp</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- And Typesetting Widget -->
+                    <div class="sidebar-widget">
+                        <h3 class="widget-title">And Typesetting</h3>
+                        <div class="widget-content">
+                            <p class="widget-text">Lorem Ipsum has been the industry's standard dummy text.</p>
+                        </div>
+                    </div>
+                </aside>
             </div>
-            
-            <!-- Articles Grid -->
-            <div id="articlesGrid" class="articles-grid">
-                <!-- News articles will be loaded here -->
-            </div>
+        </div>
+    </main>
             
             <!-- Load More -->
             <div id="loadMoreSection" class="load-more-section">
@@ -186,41 +243,49 @@
         </div>
     </section>
     
-    <!-- Footer -->
-    <footer id="mainFooter" class="footer">
+    <!-- Figma Footer -->
+    <footer id="mainFooter" class="figma-footer">
         <div class="container">
-            <div class="footer-content">
-                <!-- Brand -->
-                <div class="footer-brand">
-                    <h3 class="nav-logo">Nigeria<span>Daily</span></h3>
-                    <p>Your trusted source for Nigerian news and information.</p>
-                    <div class="social-links">
-                        <a href="#" aria-label="Facebook">
-                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                            </svg>
-                        </a>
-                        <a href="#" aria-label="Twitter">
-                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
-                            </svg>
-                        </a>
-                        <a href="#" aria-label="Instagram">
-                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zM5.838 12a6.162 6.162 0 1112.324 0 6.162 6.162 0 01-12.324 0zM12 16a4 4 0 110-8 4 4 0 010 8zm4.965-10.405a1.44 1.44 0 112.881.001 1.44 1.44 0 01-2.881-.001z"/>
-                            </svg>
-                        </a>
+            <div class="footer-grid">
+                <!-- Logo Column -->
+                <div class="footer-column">
+                    <h3 class="footer-logo">Lorem</h3>
+                    <p class="footer-address">
+                        info@loremipsum.com
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="Facebook">f</a>
+                        <a href="#" aria-label="Twitter">𝕏</a>
+                        <a href="#" aria-label="Instagram">📷</a>
+                        <a href="#" aria-label="YouTube">📺</a>
                     </div>
                 </div>
                 
-                <!-- Footer Links -->
-                <div id="footerLinks" class="footer-links">
-                    <!-- Footer navigation will be loaded here -->
+                <!-- Links Column -->
+                <div class="footer-column">
+                    <h4 class="footer-title">Lorem Ipsum</h4>
+                    <ul class="footer-links">
+                        <li><a href="#" class="footer-link">Lorem Ipsum</a></li>
+                        <li><a href="#" class="footer-link">Dolor Sit</a></li>
+                        <li><a href="#" class="footer-link">Amet Consectetur</a></li>
+                        <li><a href="#" class="footer-link">Adipiscing</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Newsletter Column -->
+                <div class="footer-column">
+                    <h4 class="footer-title">And Typesetting</h4>
+                    <div class="footer-newsletter">
+                        <input type="email" class="footer-newsletter-input" placeholder="Lorem">
+                        <button class="footer-newsletter-btn">WebApp</button>
+                    </div>
                 </div>
             </div>
             
             <div class="footer-bottom">
-                <p>&copy; 2024 Nigeria Daily. All rights reserved.</p>
+                <div class="footer-bottom-content">
+                    <p class="footer-copyright">Lorem Ipsum Has Been The Industry's Standard Dummy Text Ever Since The 1500s, Wh</p>
+                </div>
             </div>
         </div>
     </footer>

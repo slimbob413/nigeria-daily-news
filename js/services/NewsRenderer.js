@@ -316,35 +316,24 @@ class NewsRenderer {
     const authorDetails = article.authorDetails || {};
     
     return `
-      <article class="news-card" data-article-id="${article.id}">
-        ${article.breaking ? '<div class="breaking-badge">BREAKING</div>' : ''}
-        <div class="news-card-image image-container">
+      <article class="figma-news-card" data-article-id="${article.id}">
+        <div class="figma-card-image image-container">
           <img ${this.renderingOptions.lazyLoading ? 'data-src' : 'src'}="${article.image}" 
                alt="${article.title}"
                class="article-image ${this.renderingOptions.lazyLoading ? 'lazy-load' : ''}"
                loading="lazy">
-          <div class="news-card-category ${article.category}">
+          <div class="figma-card-category">
             ${article.category}
           </div>
         </div>
-        <div class="news-card-content">
-          <h3 class="news-card-title">
+        <div class="figma-card-content">
+          <h3 class="figma-card-title">
             <a href="#article/${article.slug}" class="article-link">${article.title}</a>
           </h3>
-          <p class="news-card-excerpt">${article.excerpt}</p>
-          <div class="news-card-footer">
-            <div class="author-info">
-              <div class="author-avatar">
-                <img ${this.renderingOptions.lazyLoading ? 'data-src' : 'src'}="${authorDetails.avatar || 'images/avatar-placeholder.svg'}" 
-                     alt="${authorDetails.name || 'Author'}"
-                     class="lazy-load">
-              </div>
-              <div class="author-details">
-                <span class="author-name">${authorDetails.name || 'Unknown Author'}</span>
-                <div class="publish-date">${timeAgo} • ${article.readTime} min read</div>
-              </div>
-            </div>
-            <a href="#article/${article.slug}" class="read-more-btn">Read More</a>
+          <p class="figma-card-excerpt">${article.excerpt}</p>
+          <div class="figma-card-meta">
+            <span class="card-date">${timeAgo}</span>
+            <a href="#article/${article.slug}" class="figma-read-more">Read More</a>
           </div>
         </div>
       </article>
