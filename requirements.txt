@@ -1,0 +1,17 @@
+# Core News platform
+flask==2.3.3
+requests
+python-dotenv
+
+# AI Rewriting (News)
+# DeepSeek API called via requests — no SDK needed
+
+# Social module (merged from Blog/NaijaPulseBot)
+APScheduler
+openai
+tweepy
+pytrends
+GitPython
+
+# Optional
+redis

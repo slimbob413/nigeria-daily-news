@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Source {
+  id               String   @id @default(cuid())
+  key              String   @unique
+  label            String
+  type             String
+  url              String
+  credibilityScore Float
+  createdAt        DateTime @default(now())
+}
+
+model RawItem {
+  id           String   @id @default(cuid())
+  source       String
+  sourceType   String
+  canonicalUrl String?  @unique
+  title        String
+  summary      String
+  bodyText     String   @db.Text
+  publishedAt  DateTime
+  author       String?
+  language     String   @default("en")
+  rawPayload   Json
+  contentHash  String   @unique
+  createdAt    DateTime @default(now())
+
+  articleDrafts ArticleDraft[]
+}
+
+model ArticleDraft {
+  id                String   @id @default(cuid())
+  rawItemId         String
+  headline          String
+  dek               String
+  excerpt           String
+  body              String   @db.Text
+  category          String   @default("general")
+  imageUrl          String?
+  tone              String
+  readingLevel      String
+  factualityScore   Float
+  humanityScore     Float
+  status            String
+  seoTitle          String
+  seoDescription    String
+  xThread           Json
+  tiktokScript      String   @db.Text
+  tiktokCaption     String   @db.Text
+  tiktokScenePrompts Json
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  rawItem           RawItem           @relation(fields: [rawItemId], references: [id])
+  revisions         ArticleRevision[]
+  publishedArticle  PublishedArticle?
+  channelPosts      ChannelPost[]
+  tiktokAssetPacks  TikTokAssetPack[]
+}
+
+model ArticleRevision {
+  id        String   @id @default(cuid())
+  articleId String
+  body      String   @db.Text
+  notes     String
+  createdAt DateTime @default(now())
+
+  article   ArticleDraft @relation(fields: [articleId], references: [id])
+}
+
+model PublishedArticle {
+  id           String   @id @default(cuid())
+  articleId     String   @unique
+  slug          String   @unique
+  canonicalUrl  String
+  publishedAt   DateTime
+  featured      Boolean  @default(false)
+
+  article       ArticleDraft @relation(fields: [articleId], references: [id])
+}
+
+model TrendSignal {
+  id         String   @id @default(cuid())
+  source     String
+  keyword    String
+  volume     Int
+  region     String   @default("NG")
+  observedAt DateTime
+}
+
+model TrendCluster {
+  id         String   @id @default(cuid())
+  label      String
+  keywords   Json
+  score      Float
+  reasons    Json
+  observedAt DateTime
+}
+
+model ChannelPost {
+  id           String   @id @default(cuid())
+  articleId     String
+  channel       String
+  variant       String
+  payload       Json
+  publishStatus String
+  externalId    String?
+  publishedAt   DateTime?
+  error         String?
+
+  article       ArticleDraft @relation(fields: [articleId], references: [id])
+
+  @@unique([articleId, channel, variant])
+}
+
+model TikTokSceneAsset {
+  id         String   @id @default(cuid())
+  articleId   String
+  sceneIndex  Int
+  prompt      String
+  provider    String
+  assetUrl    String?
+  durationMs  Int?
+  status      String
+  error       String?
+
+  @@unique([articleId, sceneIndex])
+}
+
+model VoiceoverAsset {
+  id         String   @id @default(cuid())
+  articleId   String   @unique
+  provider    String
+  script      String   @db.Text
+  voiceId     String
+  audioUrl    String?
+  durationMs  Int?
+  status      String
+  error       String?
+}
+
+model TikTokAssetPack {
+  id               String   @id @default(cuid())
+  articleId         String
+  script            String   @db.Text
+  caption           String   @db.Text
+  hookLine          String
+  status            String
+  sceneAssetIds     Json
+  voiceoverAssetId  String?
+  timingMap         Json
+  error             String?
+  createdAt         DateTime @default(now())
+
+  article           ArticleDraft @relation(fields: [articleId], references: [id])
+}
+
+model JobRun {
+  id        String   @id @default(cuid())
+  jobType   String
+  status    String
+  detail    String
+  createdAt DateTime @default(now())
+}
+
+model EditorialDecision {
+  articleId  String   @id
+  approved   Boolean
+  reason     String
+  reviewer   String
+  decidedAt  DateTime
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String
+  action     String
+  targetType String
+  targetId   String
+  detail     String
+  createdAt  DateTime @default(now())
+}

@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "@newsroom/core": [
+        "packages/core/src/index.ts"
+      ],
+      "@newsroom/core/*": [
+        "packages/core/src/*"
+      ],
+      "@newsroom/config": [
+        "packages/config/src/index.ts"
+      ],
+      "@newsroom/config/*": [
+        "packages/config/src/*"
+      ],
+      "@newsroom/db": [
+        "packages/db/src/index.ts"
+      ],
+      "@newsroom/db/*": [
+        "packages/db/src/*"
+      ],
+      "@newsroom/integrations": [
+        "packages/integrations/src/index.ts"
+      ],
+      "@newsroom/integrations/*": [
+        "packages/integrations/src/*"
+      ]
+    }
+  }
+}
