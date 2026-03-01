@@ -1,0 +1,23 @@
+{
+  "name": "@newsroom/worker",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@newsroom/config": "*",
+    "@newsroom/core": "*",
+    "@newsroom/db": "*",
+    "@newsroom/integrations": "*",
+    "bullmq": "5.41.5",
+    "ioredis": "5.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.24",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3"
+  }
+}
