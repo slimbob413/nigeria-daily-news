@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { ensureSeedData, getPlatformRuntime } from "../../lib/server";
-import { requireAuth } from "../../server/middleware/auth";
+import { ensureSeedData, getPlatformRuntime } from "../../../lib/server";
+import { requireAuth } from "../../../server/middleware/auth";
 import { AdminActions } from "./admin-actions";
+import { IntegrationStatus } from "./integration-status";
 import { LogoutButton } from "./logout-button";
 
 export default async function AdminPage() {
@@ -27,7 +28,7 @@ export default async function AdminPage() {
   ).filter((entry) => entry.pack);
 
   return (
-    <main className="page-container">
+    <main>
       <section className="admin-header">
         <div className="admin-header__top">
           <div>
@@ -66,6 +67,8 @@ export default async function AdminPage() {
       </div>
 
       <AdminActions />
+
+      <IntegrationStatus />
 
       <div className="admin-grid">
         <section className="admin-section">

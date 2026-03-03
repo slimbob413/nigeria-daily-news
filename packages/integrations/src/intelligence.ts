@@ -2,9 +2,12 @@ import { getEnv } from "@newsroom/config";
 import type {
   ChannelVariants,
   ChannelType,
+  ClaimEntity,
   EditorialOutput,
   ExtractedClaim,
+  FaithfulRewriteOutput,
   IntelligenceAdapter,
+  OmittedEntity,
   RawItem,
   RiskAssessment,
   StoryPacket,
@@ -20,6 +23,13 @@ interface ChatMessage {
 async function aiCall(messages: ChatMessage[]): Promise<string> {
   const env = getEnv();
   const provider = env.AI_PROVIDER;
+  const hasAnyKey = Boolean(
+    env.DEEPSEEK_API_KEY || env.OPENAI_API_KEY || env.ANTHROPIC_API_KEY
+  );
+
+  if (!hasAnyKey) {
+    throw new Error("No AI provider configured for intelligence adapter.");
+  }
 
   const callProvider = async (
     endpoint: string,
@@ -92,8 +102,7 @@ async function aiCall(messages: ChatMessage[]): Promise<string> {
     )) as { content: Array<{ text: string }> };
     return data.content[0]?.text ?? "";
   }
-
-  throw new Error("No AI provider configured for intelligence adapter.");
+  throw new Error("No usable AI provider configured for intelligence adapter.");
 }
 
 function extractJson(raw: string): unknown {
@@ -126,14 +135,18 @@ function extractJson(raw: string): unknown {
 
 // ─── Claim Extraction ─────────────────────────────────────────────
 
-const CLAIM_EXTRACTION_SYSTEM = `You are an investigative news analyst specializing in Nigerian news.
-Your job is to extract verifiable claims from news articles.
-For each claim, identify:
-- The exact claim text
-- Type: factual, quote, statistic, opinion, or prediction
-- Confidence level (0.0 to 1.0)
-- Named entities with their types (person, organization, location, date, amount, policy)
-Be precise. Only extract claims that are actually stated in the source text.`;
+const CLAIM_EXTRACTION_SYSTEM = `You are an investigative Nigerian newsroom analyst.
+Extract only explicit, verifiable claims from the supplied source text.
+Do not infer, summarize, or embellish.
+Output strict JSON only.
+Use short exact claim text copied or tightly paraphrased from the source.
+Prefer fewer high-confidence claims over many weak claims.`;
+
+const CLAIM_EXTRACTION_EXHAUSTIVE_SYSTEM = `You are an investigative Nigerian newsroom analyst performing a completeness audit.
+Extract EVERY verifiable claim, named entity, direct quote, number, date, and attribution from the ENTIRE source text — beginning to end.
+Do not skip claims that appear late in the article.
+Do not infer or embellish. Copy or tightly paraphrase each claim from the source.
+Output strict JSON only.`;
 
 async function extractClaimsFromItems(rawItems: RawItem[]): Promise<ExtractedClaim[]> {
   if (rawItems.length === 0) return [];
@@ -163,7 +176,7 @@ Return a JSON array of claims:
   }
 ]
 
-Return ONLY valid JSON array. No markdown.`,
+Return ONLY valid JSON array. Use double quotes. No markdown. No commentary.`,
     },
   ]);
 
@@ -177,6 +190,72 @@ Return ONLY valid JSON array. No markdown.`,
 
   if (!Array.isArray(parsed)) {
     console.warn("[intelligence] Failed to parse claims, returning empty array");
+    return [];
+  }
+
+  return parsed.map((claim) => ({
+    text: String(claim.text ?? ""),
+    type: (["factual", "quote", "statistic", "opinion", "prediction"].includes(claim.type)
+      ? claim.type
+      : "factual") as ExtractedClaim["type"],
+    confidence: Math.max(0, Math.min(1, Number(claim.confidence) || 0.5)),
+    sourceId: rawItems[claim.sourceIndex ?? 0]?.id ?? rawItems[0].id,
+    entities: (claim.entities ?? []).map((e) => ({
+      name: String(e.name ?? ""),
+      type: (["person", "organization", "location", "date", "amount", "policy"].includes(e.type)
+        ? e.type
+        : "person") as "person" | "organization" | "location" | "date" | "amount" | "policy",
+      normalized: String(e.normalized ?? e.name ?? ""),
+    })),
+  }));
+}
+
+// ─── Exhaustive Claim Extraction (faithful mode) ──────────────────
+
+async function extractClaimsExhaustiveFromItems(rawItems: RawItem[]): Promise<ExtractedClaim[]> {
+  if (rawItems.length === 0) return [];
+
+  // Full body text — NO truncation
+  const sourceSummaries = rawItems.map((item, i) =>
+    `SOURCE ${i + 1} [${item.source}]:\nTitle: ${item.title}\nBody: ${item.bodyText}`
+  ).join("\n\n---\n\n");
+
+  const raw = await aiCall([
+    { role: "system", content: CLAIM_EXTRACTION_EXHAUSTIVE_SYSTEM },
+    {
+      role: "user",
+      content: `Extract ALL verifiable claims from the ENTIRE text of these ${rawItems.length} source(s).
+Read the full article to the end. Do not stop early.
+
+${sourceSummaries}
+
+Return a JSON array of claims:
+[
+  {
+    "text": "exact claim text",
+    "type": "factual|quote|statistic|opinion|prediction",
+    "confidence": 0.0-1.0,
+    "sourceIndex": 0,
+    "entities": [
+      { "name": "entity name", "type": "person|organization|location|date|amount|policy", "normalized": "canonical form" }
+    ]
+  }
+]
+
+Return ONLY valid JSON array. Use double quotes. No markdown. No commentary.`,
+    },
+  ]);
+
+  const parsed = extractJson(raw) as Array<{
+    text: string;
+    type: string;
+    confidence: number;
+    sourceIndex: number;
+    entities: Array<{ name: string; type: string; normalized: string }>;
+  }> | null;
+
+  if (!Array.isArray(parsed)) {
+    console.warn("[intelligence] Failed to parse exhaustive claims, returning empty array");
     return [];
   }
 
@@ -265,14 +344,82 @@ Assess content for:
 5. Misinformation risk: claims that could spread false information
 
 Score each category from 0.0 (no risk) to 1.0 (extreme risk).
-Consider Nigerian media law and the Nigerian Press Council code of ethics.`;
+Consider Nigerian media law and the Nigerian Press Council code of ethics.
+Output strict JSON only. Be conservative but do not default to manual review without a concrete reason.`;
+
+function riskLevelFromScore(score: number): RiskAssessment["overallRisk"] {
+  if (score >= 0.85) return "critical";
+  if (score >= 0.65) return "high";
+  if (score >= 0.35) return "medium";
+  return "low";
+}
+
+function heuristicRiskAssessment(content: string, headline: string): RiskAssessment {
+  const text = `${headline}\n${content}`.toLowerCase();
+  const scoreCategory = (terms: string[], bump = 0.12) => {
+    const hits = terms.filter((term) => text.includes(term)).length;
+    const score = Math.min(1, 0.08 + hits * bump);
+    return { hits, score };
+  };
+
+  const legal = scoreCategory(["court", "tribunal", "judge", "charged", "arrested", "lawsuit"], 0.09);
+  const defamation = scoreCategory(["alleged", "accused", "claimed", "reportedly"], 0.1);
+  const unverified = scoreCategory(["rumour", "rumor", "unconfirmed", "sources said", "reportedly"], 0.11);
+  const sensitive = scoreCategory(["killed", "dead", "violence", "attack", "ethnic", "religious"], 0.11);
+  const misinformation = scoreCategory(["viral", "false", "misleading", "fake"], 0.1);
+
+  const makeCategory = (score: number, label: string): RiskAssessment["categories"]["legal"] => ({
+    level: riskLevelFromScore(score),
+    score,
+    reasons: score >= 0.35 ? [`Heuristic ${label} signals detected in article text.`] : [],
+  });
+
+  const overallScore = Number(
+    (
+      legal.score * 0.2 +
+      defamation.score * 0.25 +
+      unverified.score * 0.25 +
+      sensitive.score * 0.15 +
+      misinformation.score * 0.15
+    ).toFixed(2)
+  );
+  const overallRisk = riskLevelFromScore(overallScore);
+  const flags = [
+    ...(legal.score >= 0.35 ? ["Potential legal sensitivity"] : []),
+    ...(defamation.score >= 0.35 ? ["Potential allegation/defamation language"] : []),
+    ...(unverified.score >= 0.35 ? ["Potentially unverified framing"] : []),
+    ...(sensitive.score >= 0.35 ? ["Sensitive or violent subject matter"] : []),
+    ...(misinformation.score >= 0.35 ? ["Potential misinformation markers"] : []),
+  ];
+
+  return {
+    overallRisk,
+    overallScore,
+    categories: {
+      legal: makeCategory(legal.score, "legal"),
+      defamation: makeCategory(defamation.score, "defamation"),
+      unverified: makeCategory(unverified.score, "unverified"),
+      sensitive: makeCategory(sensitive.score, "sensitive"),
+      misinformation: makeCategory(misinformation.score, "misinformation"),
+    },
+    flags,
+    requiresHumanReview: overallRisk === "high" || overallRisk === "critical",
+    suggestedActions:
+      overallRisk === "low"
+        ? ["Publishable without manual hold"]
+        : overallRisk === "medium"
+          ? ["Spot-check headline and claims before wider distribution"]
+          : ["Require editor review before publication"],
+  };
+}
 
 async function assessContentRisk(content: string, headline: string): Promise<RiskAssessment> {
-  const raw = await aiCall([
-    { role: "system", content: RISK_SYSTEM },
-    {
-      role: "user",
-      content: `Assess the editorial risk of this article for a Nigerian news publication.
+  try {
+    const raw = await aiCall([
+      { role: "system", content: RISK_SYSTEM },
+      {
+        role: "user",
+        content: `Assess the editorial risk of this article for a Nigerian news publication.
 
 HEADLINE: ${headline}
 
@@ -295,58 +442,48 @@ Return a JSON object:
   "suggestedActions": ["what to do"]
 }
 
-Return ONLY valid JSON.`,
-    },
-  ]);
-
-  const parsed = extractJson(raw) as Record<string, unknown> | null;
-
-  const defaultCategory = { level: "low" as const, score: 0.1, reasons: [] };
-
-  if (!parsed) {
-    return {
-      overallRisk: "medium",
-      overallScore: 0.3,
-      categories: {
-        legal: defaultCategory,
-        defamation: defaultCategory,
-        unverified: { level: "medium", score: 0.5, reasons: ["Could not assess — defaulting to medium"] },
-        sensitive: defaultCategory,
-        misinformation: defaultCategory,
+Return ONLY valid JSON. Use double quotes. No markdown. No explanation.`,
       },
-      flags: ["Risk assessment failed — manual review recommended"],
-      requiresHumanReview: true,
-      suggestedActions: ["Review content manually before publication"],
-    };
-  }
+    ]);
 
-  const parseCategory = (cat: unknown) => {
-    const c = cat as Record<string, unknown> | undefined;
-    if (!c) return defaultCategory;
+    const parsed = extractJson(raw) as Record<string, unknown> | null;
+
+    const defaultCategory = { level: "low" as const, score: 0.1, reasons: [] };
+
+    if (!parsed) {
+      return heuristicRiskAssessment(content, headline);
+    }
+
+    const parseCategory = (cat: unknown) => {
+      const c = cat as Record<string, unknown> | undefined;
+      if (!c) return defaultCategory;
+      return {
+        level: (["low", "medium", "high", "critical"].includes(String(c.level)) ? c.level : "low") as RiskAssessment["categories"]["legal"]["level"],
+        score: Math.max(0, Math.min(1, Number(c.score) || 0.1)),
+        reasons: Array.isArray(c.reasons) ? c.reasons.map(String) : [],
+      };
+    };
+
+    const cats = parsed.categories as Record<string, unknown> | undefined;
     return {
-      level: (["low", "medium", "high", "critical"].includes(String(c.level)) ? c.level : "low") as RiskAssessment["categories"]["legal"]["level"],
-      score: Math.max(0, Math.min(1, Number(c.score) || 0.1)),
-      reasons: Array.isArray(c.reasons) ? c.reasons.map(String) : [],
+      overallRisk: (["low", "medium", "high", "critical"].includes(String(parsed.overallRisk))
+        ? parsed.overallRisk
+        : "medium") as RiskAssessment["overallRisk"],
+      overallScore: Math.max(0, Math.min(1, Number(parsed.overallScore) || 0.3)),
+      categories: {
+        legal: parseCategory(cats?.legal),
+        defamation: parseCategory(cats?.defamation),
+        unverified: parseCategory(cats?.unverified),
+        sensitive: parseCategory(cats?.sensitive),
+        misinformation: parseCategory(cats?.misinformation),
+      },
+      flags: Array.isArray(parsed.flags) ? parsed.flags.map(String) : [],
+      requiresHumanReview: Boolean(parsed.requiresHumanReview),
+      suggestedActions: Array.isArray(parsed.suggestedActions) ? parsed.suggestedActions.map(String) : [],
     };
-  };
-
-  const cats = parsed.categories as Record<string, unknown> | undefined;
-  return {
-    overallRisk: (["low", "medium", "high", "critical"].includes(String(parsed.overallRisk))
-      ? parsed.overallRisk
-      : "medium") as RiskAssessment["overallRisk"],
-    overallScore: Math.max(0, Math.min(1, Number(parsed.overallScore) || 0.3)),
-    categories: {
-      legal: parseCategory(cats?.legal),
-      defamation: parseCategory(cats?.defamation),
-      unverified: parseCategory(cats?.unverified),
-      sensitive: parseCategory(cats?.sensitive),
-      misinformation: parseCategory(cats?.misinformation),
-    },
-    flags: Array.isArray(parsed.flags) ? parsed.flags.map(String) : [],
-    requiresHumanReview: Boolean(parsed.requiresHumanReview),
-    suggestedActions: Array.isArray(parsed.suggestedActions) ? parsed.suggestedActions.map(String) : [],
-  };
+  } catch {
+    return heuristicRiskAssessment(content, headline);
+  }
 }
 
 // ─── Trend Interpretation ─────────────────────────────────────────
@@ -568,12 +705,13 @@ Return ONLY valid JSON.`,
 
 // ─── Grounded Rewrite ─────────────────────────────────────────────
 
-const GROUNDED_REWRITE_SYSTEM = `You are a Nigerian newsroom editor writing a fact-grounded article.
-You MUST ONLY use information from the verified claims provided.
-Do NOT invent any facts, names, dates, quotes, or statistics.
-If claims conflict, mention the disagreement explicitly.
-Write in plain, human English for everyday Nigerians.
-Sound warm and direct, not robotic or formal.`;
+const GROUNDED_REWRITE_SYSTEM = `You are a Nigerian newsroom editor producing a publishable, fact-grounded article.
+You MUST use only the verified claims provided.
+Never add facts, dates, names, quotes, allegations, or numbers that are not in the claims.
+If the evidence is thin, write a short, cautious report instead of filling gaps.
+If claims conflict, state the disagreement clearly and avoid choosing a side.
+Write in plain, natural English for everyday Nigerians.
+Output strict JSON only with all requested keys present.`;
 
 async function groundedRewriteFromPacket(packet: StoryPacket): Promise<EditorialOutput> {
   const claimsList = packet.consensusClaims
@@ -620,7 +758,7 @@ Return a JSON object:
   "tiktokScenePrompts": ["scene 1", "scene 2", "scene 3", "scene 4"]
 }
 
-Return ONLY valid JSON.`,
+Return ONLY valid JSON. Use double quotes, no trailing commas, no markdown, no explanation.`,
     },
   ]);
 
@@ -672,15 +810,245 @@ Return ONLY valid JSON.`,
   };
 }
 
+// ─── Faithful Rewrite ─────────────────────────────────────────────
+
+const FAITHFUL_REWRITE_SYSTEM = `You are a newsroom rewrite editor.
+
+You must rewrite the source article into clear, publishable English while preserving factual completeness.
+
+Hard rules:
+- Do not invent or add facts.
+- Preserve all named people, organizations, and locations from the source.
+- Preserve all numbers, dates, and direct quotes exactly as written.
+- Preserve attribution: who said what, who did what, who praised whom.
+- Do not replace specific names with vague phrases like "a chairman" or "a senior official".
+- Do not add background context that is not present in the source.
+
+If any required detail is unclear in the source, state only what the source states, and do not fill gaps.
+
+Output strict JSON only.`;
+
+function buildFaithfulFallback(rawItems: RawItem[], entities: ClaimEntity[]): FaithfulRewriteOutput {
+  const body = rawItems.map((item) => item.bodyText).join("\n\n");
+  const title = rawItems[0]?.title ?? "Untitled";
+  return {
+    headline: title.slice(0, 110),
+    dek: `Here is what we know about ${title}.`,
+    excerpt: body.slice(0, 200),
+    body,
+    category: "general",
+    seoTitle: `${title.slice(0, 60)} | Nigeria Daily Newsroom`,
+    seoDescription: body.slice(0, 155),
+    xThread: [title],
+    tiktokScript: body.slice(0, 400),
+    tiktokCaption: title,
+    tiktokScenePrompts: [],
+    omittedEntities: [],
+    preservedEntities: entities.map((e) => e.name),
+  };
+}
+
+async function faithfulRewriteFromItems(
+  rawItems: RawItem[],
+  claims: ExtractedClaim[],
+  entities: ClaimEntity[]
+): Promise<FaithfulRewriteOutput> {
+  if (rawItems.length === 0) {
+    throw new Error("No raw items provided for faithful rewrite.");
+  }
+
+  // Use the primary source item for the single-source prompt
+  const primary = rawItems[0];
+
+  try {
+    const raw = await aiCall([
+      { role: "system", content: FAITHFUL_REWRITE_SYSTEM },
+      {
+        role: "user",
+        content: `Rewrite the following news article faithfully.
+
+SOURCE METADATA
+Title: ${primary.title}
+Publisher: ${primary.source}
+Published: ${primary.publishedAt}
+URL: ${primary.canonicalUrl}
+
+SOURCE FULL TEXT
+${primary.bodyText}
+
+Return JSON:
+{
+  "headline": "max 110 chars, faithful to the source",
+  "body": "rewrite in 6 to 10 short paragraphs, keep all specifics",
+  "entities_used": {
+    "persons": [],
+    "organizations": [],
+    "locations": []
+  },
+  "quotes_used": [],
+  "numbers_used": [],
+  "attribution_checks": [
+    "Who is praised?",
+    "Who did the praising?",
+    "What action or reason was given?"
+  ]
+}
+
+Return ONLY valid JSON. Use double quotes, no trailing commas, no markdown, no explanation.`,
+      },
+    ]);
+
+    const parsed = extractJson(raw) as Record<string, unknown> | null;
+
+    if (!parsed || !parsed.headline || !parsed.body) {
+      return buildFaithfulFallback(rawItems, entities);
+    }
+
+    // Extract preserved entities from the structured entities_used field
+    const entitiesUsed = parsed.entities_used as Record<string, unknown> | undefined;
+    const persons = Array.isArray(entitiesUsed?.persons) ? entitiesUsed.persons.map(String) : [];
+    const organizations = Array.isArray(entitiesUsed?.organizations) ? entitiesUsed.organizations.map(String) : [];
+    const locations = Array.isArray(entitiesUsed?.locations) ? entitiesUsed.locations.map(String) : [];
+    const preservedEntities = [...persons, ...organizations, ...locations];
+
+    const headline = String(parsed.headline).slice(0, 110);
+    const body = String(parsed.body);
+
+    return {
+      headline,
+      dek: body.split(/[.!?]\s/)[0]?.slice(0, 200) ?? headline,
+      excerpt: body.slice(0, 200),
+      body,
+      category: "general",
+      seoTitle: `${headline.slice(0, 60)} | Nigeria Daily Newsroom`,
+      seoDescription: body.slice(0, 155),
+      xThread: [headline],
+      tiktokScript: body.slice(0, 400),
+      tiktokCaption: headline,
+      tiktokScenePrompts: [],
+      omittedEntities: [],
+      preservedEntities,
+    };
+  } catch (err) {
+    console.error("[intelligence] Faithful rewrite failed, using raw source:", err);
+    return buildFaithfulFallback(rawItems, entities);
+  }
+}
+
+// ─── Entity Re-prompt ──────────────────────────────────────────────
+
+async function repromptForMissingEntities(
+  previousOutput: FaithfulRewriteOutput,
+  missingEntities: string[],
+  originalText: string
+): Promise<{ body: string; omittedEntities: OmittedEntity[]; preservedEntities: string[] }> {
+  try {
+    // Parse typed entity annotations (format: "Name (type)") for structured prompt
+    const persons: string[] = [];
+    const orgs: string[] = [];
+    const locations: string[] = [];
+    const other: string[] = [];
+    for (const entry of missingEntities) {
+      if (entry.endsWith("(person)")) persons.push(entry.replace(/\s*\(person\)$/, ""));
+      else if (entry.endsWith("(organization)")) orgs.push(entry.replace(/\s*\(organization\)$/, ""));
+      else if (entry.endsWith("(location)")) locations.push(entry.replace(/\s*\(location\)$/, ""));
+      else other.push(entry);
+    }
+
+    const typedList = [
+      persons.length > 0 ? `PERSONS: ${persons.join(", ")}` : "",
+      orgs.length > 0 ? `ORGANIZATIONS: ${orgs.join(", ")}` : "",
+      locations.length > 0 ? `LOCATIONS: ${locations.join(", ")}` : "",
+      other.length > 0 ? `OTHER: ${other.join(", ")}` : "",
+    ].filter(Boolean).join("\n");
+
+    const raw = await aiCall([
+      {
+        role: "system",
+        content: `You are a fact-checking editor. The previous rewrite dropped important named entities that appear in the original source. Your job is to revise the body to restore them. Do not invent new facts. Only use information present in the original source text.`,
+      },
+      {
+        role: "user",
+        content: `The following entities from the original article are MISSING from the rewrite. Restore them.
+
+MISSING ENTITIES BY TYPE:
+${typedList}
+
+CURRENT REWRITE:
+${previousOutput.body}
+
+ORIGINAL SOURCE TEXT:
+${originalText.slice(0, 4000)}
+
+Instructions:
+- For each missing PERSON, find where they appear in the original and include them by full name with their role/title.
+- For each missing ORGANIZATION, include its full name where the original references it.
+- For each missing LOCATION, include it with the same specificity as the original (e.g. "Ijebu North Local Government Area", not just "a local government").
+- Do not replace specific names with vague phrases.
+- If an entity genuinely cannot be included (e.g. it only appears in an unrelated context), list it in omitted_entities with a reason.
+
+Return JSON:
+{
+  "body": "revised article body with missing entities restored",
+  "omitted_entities": [{"name": "entity name", "type": "person|organization|location|date|amount|policy", "reason": "why omitted"}],
+  "preserved_entities": ["entity1", "entity2"]
+}
+
+Return ONLY valid JSON.`,
+      },
+    ]);
+
+    const parsed = extractJson(raw) as Record<string, unknown> | null;
+
+    if (!parsed || !parsed.body) {
+      return {
+        body: previousOutput.body,
+        omittedEntities: previousOutput.omittedEntities,
+        preservedEntities: previousOutput.preservedEntities,
+      };
+    }
+
+    const parseOmitted = (arr: unknown): OmittedEntity[] => {
+      if (!Array.isArray(arr)) return [];
+      return arr.map((item) => {
+        const o = item as Record<string, unknown>;
+        return {
+          name: String(o.name ?? ""),
+          type: (["person", "organization", "location", "date", "amount", "policy"].includes(String(o.type))
+            ? String(o.type)
+            : "person") as ClaimEntity["type"],
+          reason: String(o.reason ?? ""),
+        };
+      }).filter((o) => o.name);
+    };
+
+    return {
+      body: String(parsed.body),
+      omittedEntities: parseOmitted(parsed.omitted_entities),
+      preservedEntities: Array.isArray(parsed.preserved_entities) ? parsed.preserved_entities.map(String) : [],
+    };
+  } catch (err) {
+    console.error("[intelligence] Entity reprompt failed:", err);
+    return {
+      body: previousOutput.body,
+      omittedEntities: previousOutput.omittedEntities,
+      preservedEntities: previousOutput.preservedEntities,
+    };
+  }
+}
+
 // ─── Public Factory ───────────────────────────────────────────────
 
 export function createIntelligenceAdapter(): IntelligenceAdapter {
   return {
     extractClaims: extractClaimsFromItems,
+    extractClaimsExhaustive: extractClaimsExhaustiveFromItems,
     detectContradictions: detectContradictionsFromClaims,
     assessRisk: assessContentRisk,
     interpretTrend: interpretTrendCluster,
     optimizeForChannel: optimizeChannelContent,
     groundedRewrite: groundedRewriteFromPacket,
+    faithfulRewrite: faithfulRewriteFromItems,
+    repromptForEntities: repromptForMissingEntities,
   };
 }

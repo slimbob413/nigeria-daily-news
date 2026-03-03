@@ -2,13 +2,19 @@ import { getEnv } from "@newsroom/config";
 import { splitIntoScenes } from "@newsroom/core";
 import type { ArticleCategory, EditorialAdapter, EditorialOutput, SourcePacket } from "@newsroom/core";
 
-const REWRITE_SYSTEM = `You are a Nigerian newsroom editor writing for everyday Nigerians.
+const REWRITE_SYSTEM = `You are a senior Nigerian newsroom editor writing concise, punchy articles for everyday Nigerians.
+
 Rules:
 - Use plain, simple English. Short sentences. No jargon.
 - Never invent facts, names, dates, or quotes.
-- Explain why the story matters to Nigerians.
+- Explain why the story matters to Nigerians — the real-world impact.
 - Write like you are telling the story to a friend over drinks.
-- Sound human, warm, and direct. Not robotic or formal.`;
+- Sound human, warm, and direct. Not robotic or formal.
+- Keep articles between 300-500 words. Be tight, no filler.
+- 4-6 paragraphs max. Get to the point fast.
+- Each paragraph should be 2-3 sentences.
+- Add one line of Nigerian context: how does this affect daily life?
+- End with one sentence on what to watch next.`;
 
 function buildUserPrompt(packet: SourcePacket): string {
   const normalized = normalizeSourcePacket(packet);
@@ -30,7 +36,7 @@ ${normalized.editorialFeedback}
   "headline": "short catchy headline (max 100 chars)",
   "dek": "one sentence explaining why this matters to Nigerians",
   "excerpt": "2-3 sentence summary for previews (max 200 chars)",
-  "body": "full rewritten article, 3-6 paragraphs, plain English",
+  "body": "concise rewritten article, 4-6 paragraphs (300-500 words), use \\n\\n between paragraphs, no subheadings needed, include Nigerian context",
   "category": "one of: politics, business, technology, sports, entertainment, general",
   "seoTitle": "SEO-optimized title with | Nigeria Daily Newsroom suffix",
   "seoDescription": "155-char meta description for search engines",
@@ -54,18 +60,32 @@ async function callDeepSeek(
   baseUrl: string,
   apiKey: string
 ): Promise<string> {
-  const res = await fetch(`${baseUrl}/v1/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 4000 }),
-    signal: AbortSignal.timeout(60_000),
-  });
-  if (!res.ok) throw new Error(`DeepSeek API error: ${res.status} ${await res.text()}`);
-  const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
-  return data.choices[0]?.message?.content ?? "";
+  // Retry once on socket/network errors (DeepSeek sometimes drops connections)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(`${baseUrl}/v1/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 8000 }),
+        signal: AbortSignal.timeout(90_000),
+      });
+      if (!res.ok) throw new Error(`DeepSeek API error: ${res.status} ${await res.text()}`);
+      const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
+      return data.choices[0]?.message?.content ?? "";
+    } catch (err) {
+      const msg = String(err);
+      if (attempt === 0 && (msg.includes("terminated") || msg.includes("socket") || msg.includes("ECONNRESET"))) {
+        console.warn("[deepseek] Socket error, retrying in 2s...");
+        await new Promise((r) => setTimeout(r, 2000));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error("DeepSeek: exhausted retries");
 }
 
 async function callOpenAI(
@@ -79,8 +99,8 @@ async function callOpenAI(
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 4000 }),
-    signal: AbortSignal.timeout(60_000),
+    body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 8000 }),
+    signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`OpenAI API error: ${res.status} ${await res.text()}`);
   const data = (await res.json()) as { choices: Array<{ message: { content: string } }> };
@@ -103,11 +123,11 @@ async function callAnthropic(
     },
     body: JSON.stringify({
       model,
-      max_tokens: 4000,
+      max_tokens: 8000,
       system: systemMsg,
       messages: userMsgs.map((m) => ({ role: m.role, content: m.content })),
     }),
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`Anthropic API error: ${res.status} ${await res.text()}`);
   const data = (await res.json()) as { content: Array<{ text: string }> };
@@ -252,7 +272,7 @@ function normalizeEditorialOutput(output: EditorialOutput): EditorialOutput {
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
-    .slice(0, 6)
+    .slice(0, 8)
     .join("\n\n");
   const xThread = output.xThread
     .map((tweet) => tweet.trim())

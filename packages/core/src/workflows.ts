@@ -1,5 +1,5 @@
 import { buildTimingMap, clusterTrendSignals, createContentHash, createId, normalizeUrl, slugify, splitIntoScenes } from "./content";
-import { buildStoryPacket, groupRawItemsBySimilarity, runEditorialPipeline } from "./intelligence";
+import { buildStoryPacket, groupRawItemsBySimilarity, runEditorialPipeline, runFaithfulPipeline } from "./intelligence";
 import { buildAggregationPrompt, buildArticleUrl, buildVoiceoverScript } from "./prompts";
 import { validateDraft } from "./validation";
 import type {
@@ -11,6 +11,7 @@ import type {
   NormalizedTrend,
   RawItem,
   RawItemInput,
+  RewriteMode,
   StoryPacket,
   TrendCluster,
   TrendInterpretation,
@@ -40,22 +41,35 @@ export function createNewsroomWorkflow(deps: WorkflowDependencies) {
     let inserted = 0;
     let duplicates = 0;
     let totalFetched = 0;
+    const sourceFailures: string[] = [];
 
     for (const adapter of deps.sourceAdapters) {
-      const items = await adapter.fetchItems();
-      totalFetched += items.length;
-      for (const item of items) {
-        const candidate = rawItemFromInput(item, nowIso());
-        const saved = await deps.store.addRawItem(candidate);
-        if (saved) {
-          inserted += 1;
-        } else {
-          duplicates += 1;
+      try {
+        const items = await adapter.fetchItems();
+        totalFetched += items.length;
+        for (const item of items) {
+          const candidate = rawItemFromInput(item, nowIso());
+          const saved = await deps.store.addRawItem(candidate);
+          if (saved) {
+            inserted += 1;
+          } else {
+            duplicates += 1;
+          }
         }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        sourceFailures.push(`${adapter.config.id}: ${message}`);
+        console.error(`[ingest-news] Source ${adapter.config.id} failed:`, err);
       }
     }
 
-    await log("ingest-news", "completed", `Fetched ${totalFetched}, inserted ${inserted}, duplicates ${duplicates}.`);
+    const failureNote =
+      sourceFailures.length > 0 ? ` Source failures: ${sourceFailures.join(" | ")}.` : "";
+    await log(
+      "ingest-news",
+      "completed",
+      `Fetched ${totalFetched}, inserted ${inserted}, duplicates ${duplicates}.${failureNote}`
+    );
     return { inserted, duplicates, totalFetched };
   }
 
@@ -438,7 +452,8 @@ export function createNewsroomWorkflow(deps: WorkflowDependencies) {
   }
 
   async function rewriteWithPipeline(
-    rawItemId: string
+    rawItemId: string,
+    mode: RewriteMode = "grounded"
   ): Promise<{ draft: ArticleDraft; pipeline?: EditorialPipelineResult }> {
     if (!deps.intelligence) {
       // Fallback to legacy rewrite
@@ -467,8 +482,10 @@ export function createNewsroomWorkflow(deps: WorkflowDependencies) {
     }
     const items = [...itemMap.values()].slice(0, 5);
 
-    // Run full editorial pipeline
-    const pipelineResult = await runEditorialPipeline(items, deps.intelligence!);
+    // Run editorial pipeline based on mode
+    const pipelineResult = mode === "faithful"
+      ? await runFaithfulPipeline(items, deps.intelligence!)
+      : await runEditorialPipeline(items, deps.intelligence!);
 
     let imageUrl = extractImageUrl(rawItem);
     if (!imageUrl && deps.imageGenerator) {
@@ -482,30 +499,49 @@ export function createNewsroomWorkflow(deps: WorkflowDependencies) {
       }
     }
 
-    // Use channel-optimized content for the draft
-    const channelBlog = pipelineResult.channelVariants.blog;
-    const output = {
-      ...pipelineResult.finalOutput,
-      headline: channelBlog.headline || pipelineResult.finalOutput.headline,
-      body: channelBlog.body || pipelineResult.finalOutput.body,
-      seoTitle: channelBlog.seoTitle || pipelineResult.finalOutput.seoTitle,
-      seoDescription: channelBlog.seoDescription || pipelineResult.finalOutput.seoDescription,
-      // Use channel-optimized social content
-      xThread: pipelineResult.channelVariants.x.thread,
-      tiktokScript: pipelineResult.channelVariants.tiktok.script,
-      tiktokCaption: pipelineResult.channelVariants.tiktok.caption,
-      tiktokScenePrompts: pipelineResult.channelVariants.tiktok.scenePrompts,
-    };
+    // Build output based on mode
+    const output = mode === "faithful"
+      ? {
+          // Faithful mode: preserve the faithful body, only take social variants
+          ...pipelineResult.finalOutput,
+          xThread: pipelineResult.channelVariants.x.thread,
+          tiktokScript: pipelineResult.channelVariants.tiktok.script,
+          tiktokCaption: pipelineResult.channelVariants.tiktok.caption,
+          tiktokScenePrompts: pipelineResult.channelVariants.tiktok.scenePrompts,
+        }
+      : (() => {
+          // Grounded mode: use channel-optimized blog content (existing behavior)
+          const channelBlog = pipelineResult.channelVariants.blog;
+          return {
+            ...pipelineResult.finalOutput,
+            headline: channelBlog.headline || pipelineResult.finalOutput.headline,
+            body: channelBlog.body || pipelineResult.finalOutput.body,
+            seoTitle: channelBlog.seoTitle || pipelineResult.finalOutput.seoTitle,
+            seoDescription: channelBlog.seoDescription || pipelineResult.finalOutput.seoDescription,
+            xThread: pipelineResult.channelVariants.x.thread,
+            tiktokScript: pipelineResult.channelVariants.tiktok.script,
+            tiktokCaption: pipelineResult.channelVariants.tiktok.caption,
+            tiktokScenePrompts: pipelineResult.channelVariants.tiktok.scenePrompts,
+          };
+        })();
 
     const draft = materializeDraft(rawItemId, output, nowIso(), undefined, imageUrl);
     const validation = validateDraft(draft);
 
-    // Determine status based on both validation and risk assessment
+    // Determine status based on validation, risk assessment, and entity validation
     let status: ArticleDraft["status"] = "draft";
     if (!validation.ok || pipelineResult.riskAssessment.requiresHumanReview) {
       status = "needs_review";
     }
     if (pipelineResult.riskAssessment.overallRisk === "critical") {
+      status = "needs_review";
+    }
+    // Faithful mode: escalate to needs_review if entities are still missing after reprompt
+    if (mode === "faithful" && pipelineResult.entityValidation && !pipelineResult.entityValidation.passedValidation) {
+      status = "needs_review";
+    }
+    // Faithful mode: escalate to needs_review if fabricated uncertainty phrases were detected
+    if (mode === "faithful" && pipelineResult.fabricatedUncertainty && pipelineResult.fabricatedUncertainty.length > 0) {
       status = "needs_review";
     }
 
@@ -518,20 +554,45 @@ export function createNewsroomWorkflow(deps: WorkflowDependencies) {
 
     await deps.store.saveDraft(finalDraft);
 
-    // Save story packet reference
-    await deps.store.saveStoryPacket({
-      ...(await buildStoryPacket(items, deps.intelligence!)),
-    });
+    // Story-packet persistence is useful but should not block article creation.
+    try {
+      await deps.store.saveStoryPacket({
+        ...(await buildStoryPacket(items, deps.intelligence!)),
+      });
+    } catch (err) {
+      console.error(`[pipeline] Story packet persistence failed for ${rawItemId}:`, err);
+    }
 
     const stageNotes = pipelineResult.stages
       .map((s) => `${s.stage}: ${s.status} (${(s.confidence * 100).toFixed(0)}%)`)
       .join(" | ");
 
+    // Build entity validation metadata for revision notes
+    let entityNote = "";
+    if (mode === "faithful" && pipelineResult.entityValidation) {
+      const ev = pipelineResult.entityValidation;
+      if (!ev.passedValidation) {
+        const parts: string[] = [];
+        if (ev.missingPersons.length > 0) parts.push(`persons=[${ev.missingPersons.join(", ")}]`);
+        if (ev.missingOrgs.length > 0) parts.push(`orgs=[${ev.missingOrgs.join(", ")}]`);
+        if (ev.missingLocations.length > 0) parts.push(`locations=[${ev.missingLocations.join(", ")}]`);
+        entityNote = ` MISSING_ENTITIES: ${parts.join("; ")}.`;
+      } else {
+        entityNote = ` Entity validation: passed (${ev.rewrittenEntities.length}/${ev.originalEntities.length}).`;
+      }
+    }
+
+    // Build fabricated uncertainty metadata for revision notes
+    const uncertaintyNote =
+      pipelineResult.fabricatedUncertainty && pipelineResult.fabricatedUncertainty.length > 0
+        ? ` FABRICATED_UNCERTAINTY: [${pipelineResult.fabricatedUncertainty.map((p) => `"${p}"`).join(", ")}].`
+        : "";
+
     await deps.store.saveRevision({
       id: createId("revision"),
       articleId: finalDraft.id,
       body: finalDraft.body,
-      notes: `AI pipeline: ${stageNotes}. Risk: ${pipelineResult.riskAssessment.overallRisk}. Sources: ${items.length}.`,
+      notes: `AI pipeline (${mode}): ${stageNotes}. Risk: ${pipelineResult.riskAssessment.overallRisk}. Sources: ${items.length}.${entityNote}${uncertaintyNote}`,
       createdAt: nowIso(),
     });
 

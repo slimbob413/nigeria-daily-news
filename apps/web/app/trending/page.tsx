@@ -5,6 +5,8 @@ import { ensureSeedData, getPlatformRuntime } from "../../lib/server";
 
 const baseUrl = process.env.APP_BASE_URL || "http://localhost:3000";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Trending in Nigeria",
   description: "What Nigerians are talking about right now — trending topics from X and Google Trends.",

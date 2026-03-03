@@ -1,4 +1,20 @@
+import { existsSync } from "fs";
+import { resolve } from "path";
+
+import { config as loadDotenv } from "dotenv";
 import { z } from "zod";
+
+// Load .env from workspace root — needed because Next.js only loads .env from
+// its own project directory (apps/web/), but our .env lives at the monorepo root.
+for (const candidate of [
+  resolve(process.cwd(), ".env"),
+  resolve(process.cwd(), "../../.env"),
+]) {
+  if (existsSync(candidate)) {
+    loadDotenv({ path: candidate });
+    break;
+  }
+}
 
 const envSchema = z.object({
   DATABASE_URL: z.string().default("postgresql://postgres:postgres@localhost:5432/newsroom"),
@@ -30,7 +46,7 @@ const envSchema = z.object({
 
   // Audio
   ELEVENLABS_API_KEY: z.string().optional(),
-  ELEVENLABS_VOICE_ID: z.string().default("Rachel"),
+  ELEVENLABS_VOICE_ID: z.string().default("onwK4e9ZLuTAKqWW03F9"),
 
   // Instagram (Meta Graph API)
   INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
@@ -53,11 +69,12 @@ const envSchema = z.object({
 
 export type AppEnv = z.infer<typeof envSchema>;
 
-let cachedEnv: AppEnv | undefined;
+// Use globalThis to persist across Next.js hot-reloads in dev mode
+const g = globalThis as typeof globalThis & { __newsroomEnv?: AppEnv };
 
 export function getEnv(): AppEnv {
-  if (!cachedEnv) {
-    cachedEnv = envSchema.parse(process.env);
+  if (!g.__newsroomEnv) {
+    g.__newsroomEnv = envSchema.parse(process.env);
   }
-  return cachedEnv;
+  return g.__newsroomEnv;
 }

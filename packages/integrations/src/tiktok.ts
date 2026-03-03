@@ -6,6 +6,9 @@ import type { TikTokMediaAdapter, TikTokSceneAsset, VoiceoverAsset } from "@news
 
 const MEDIA_DIR = path.resolve("media");
 
+// Circuit breaker: skip Nanobananana if it failed with a DNS/network error
+let nanobanananaDisabled = false;
+
 function ensureMediaDir(subdir: string): string {
   const dir = path.join(MEDIA_DIR, subdir);
   fs.mkdirSync(dir, { recursive: true });
@@ -103,7 +106,7 @@ export async function generateArticleImage(
   const env = getEnv();
   const apiKey = env.NANOBANANANA_API_KEY;
 
-  if (!apiKey) {
+  if (!apiKey || nanobanananaDisabled) {
     return undefined;
   }
 
@@ -145,7 +148,13 @@ export async function generateArticleImage(
 
     return undefined;
   } catch (err) {
-    console.error("[article-image] Generation failed:", err);
+    const msg = String(err);
+    if (msg.includes("ENOTFOUND") || msg.includes("getaddrinfo")) {
+      console.warn("[article-image] Nanobananana API unreachable — disabling for this session.");
+      nanobanananaDisabled = true;
+    } else {
+      console.error("[article-image] Generation failed:", err);
+    }
     return undefined;
   }
 }
@@ -157,8 +166,9 @@ export function createTikTokMediaAdapter(): TikTokMediaAdapter {
     generateScenes: async (articleId, scenePrompts): Promise<TikTokSceneAsset[]> => {
       const nanobanananaKey = env.NANOBANANANA_API_KEY;
 
-      if (!nanobanananaKey) {
-        console.warn("[tiktok-scenes] NANOBANANANA_API_KEY not set, returning placeholders.");
+      if (!nanobanananaKey || nanobanananaDisabled) {
+        if (nanobanananaDisabled) console.warn("[tiktok-scenes] Nanobananana disabled (unreachable), returning placeholders.");
+        else console.warn("[tiktok-scenes] NANOBANANANA_API_KEY not set, returning placeholders.");
         return scenePrompts.map((prompt, sceneIndex) => ({
           id: createId("scene"),
           articleId,

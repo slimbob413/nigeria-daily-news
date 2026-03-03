@@ -38,12 +38,8 @@ export function ArticleCard({
   dek,
   category,
   imageUrl,
-  publishedAt,
-  featured,
   variant = "default",
 }: ArticleCardProps) {
-  const date = new Date(publishedAt);
-  const timeAgo = getTimeAgo(date);
   const cat = category || "general";
 
   return (
@@ -69,32 +65,15 @@ export function ArticleCard({
         )}
       </div>
       <div className="article-card__content">
-        <div className="article-card__badges">
-          {featured && <span className="badge badge--featured">Featured</span>}
-          {category && category !== "general" && (
-            <span className={`badge badge--category badge--${category}`}>
-              {category.charAt(0).toUpperCase() + category.slice(1)}
-            </span>
-          )}
-        </div>
+        {category && category !== "general" && (
+          <div className="badge badge--category">
+            {category.charAt(0).toUpperCase() + category.slice(1)}
+          </div>
+        )}
         <h3 className="article-card__title">{headline}</h3>
         {variant !== "compact" && <p className="article-card__dek">{dek || excerpt}</p>}
-        <div className="article-card__meta">
-          <time dateTime={date.toISOString()}>{timeAgo}</time>
-        </div>
       </div>
     </Link>
   );
 }
 
-function getTimeAgo(date: Date): string {
-  const now = Date.now();
-  const diff = now - date.getTime();
-  const minutes = Math.floor(diff / 60_000);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString("en-NG", { month: "short", day: "numeric", year: "numeric" });
-}

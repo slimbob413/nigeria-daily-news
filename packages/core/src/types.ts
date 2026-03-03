@@ -320,10 +320,42 @@ export interface SemanticGroup {
 
 // ─── Phase 2: Editorial Pipeline Stages ───────────────────────────
 
+export type RewriteMode = "grounded" | "faithful";
+
+export interface OmittedEntity {
+  name: string;
+  type: ClaimEntity["type"];
+  reason: string;
+}
+
+export interface FaithfulRewriteOutput extends EditorialOutput {
+  omittedEntities: OmittedEntity[];
+  preservedEntities: string[];
+}
+
+export interface ClassifiedEntity {
+  name: string;
+  type: "person" | "organization" | "location" | "other";
+}
+
+export interface EntityValidationResult {
+  originalEntities: ClassifiedEntity[];
+  rewrittenEntities: string[];
+  missingEntities: ClassifiedEntity[];
+  missingPersons: string[];
+  missingOrgs: string[];
+  missingLocations: string[];
+  omittedEntities: OmittedEntity[];
+  passedValidation: boolean;
+  repromptNeeded: boolean;
+}
+
 export type EditorialStage =
   | "claim_extraction"
   | "contradiction_detection"
   | "grounded_rewrite"
+  | "faithful_rewrite"
+  | "entity_validation"
   | "fact_check"
   | "risk_assessment"
   | "channel_optimization"
@@ -336,6 +368,9 @@ export interface EditorialPipelineResult {
   riskAssessment: RiskAssessment;
   channelVariants: ChannelVariants;
   overallConfidence: number;
+  rewriteMode?: RewriteMode;
+  entityValidation?: EntityValidationResult;
+  fabricatedUncertainty?: string[];
 }
 
 export interface EditorialStageResult {
@@ -464,6 +499,9 @@ export interface IntelligenceAdapter {
   interpretTrend: (cluster: TrendCluster, recentArticles: string[]) => Promise<TrendInterpretation>;
   optimizeForChannel: (content: EditorialOutput, channel: ChannelType) => Promise<ChannelVariants>;
   groundedRewrite: (packet: StoryPacket) => Promise<EditorialOutput>;
+  extractClaimsExhaustive?: (rawItems: RawItem[]) => Promise<ExtractedClaim[]>;
+  faithfulRewrite: (rawItems: RawItem[], claims: ExtractedClaim[], entities: ClaimEntity[]) => Promise<FaithfulRewriteOutput>;
+  repromptForEntities?: (previousOutput: FaithfulRewriteOutput, missingEntities: string[], originalText: string) => Promise<{ body: string; omittedEntities: OmittedEntity[]; preservedEntities: string[] }>;
 }
 
 export interface NewsroomStore {

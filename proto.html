@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nigeria Daily Newsroom | AI-Assisted Editorial OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-ochre: #C05621;
+            --brand-paper: #F9F7F5;
+            --brand-ink: #1A1A1A;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--brand-paper); color: var(--brand-ink); scroll-behavior: smooth; }
+        h1, h2, h3, .serif { font-family: 'Lora', serif; }
+        .text-ochre { color: var(--brand-ochre); }
+        .bg-ochre { background-color: var(--brand-ochre); }
+        .border-ochre { border-color: var(--brand-ochre); }
+        
+        /* Layout Transitions */
+        .view-section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Custom UI Elements */
+        .pulse { animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation { 0% { box-shadow: 0 0 0 0px rgba(192, 86, 33, 0.4); } 100% { box-shadow: 0 0 0 10px rgba(192, 86, 33, 0); } }
+        
+        .admin-sidebar { width: 260px; height: 100vh; position: fixed; left: 0; top: 0; background: #111; z-index: 50; }
+        .admin-main { margin-left: 260px; min-height: 100vh; background: #f4f4f4; }
+        
+        .progress-bar { height: 4px; background: var(--brand-ochre); position: fixed; top: 0; left: 0; z-index: 100; transition: width 0.2s; }
+        .toast { position: fixed; bottom: 2rem; right: 2rem; transform: translateY(150%); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; }
+        .toast.show { transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<div id="reading-progress" class="progress-bar" style="width: 0%"></div>
+<div id="toast" class="toast bg-stone-900 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">Action Successful</span>
+</div>
+
+<nav id="public-nav" class="sticky top-0 z-40 w-full border-b border-stone-200 bg-white/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <a href="javascript:void(0)" onclick="navigateTo('home')" class="text-xl font-bold tracking-tighter flex items-center gap-2">
+                <span class="bg-ochre text-white px-2 py-0.5 rounded">ND</span>
+                <span class="hidden md:inline">Nigeria Daily <span class="serif italic font-normal text-stone-500">Newsroom</span></span>
+            </a>
+            <div class="hidden lg:flex items-center gap-6 text-sm font-semibold uppercase tracking-wider text-stone-600">
+                <a href="javascript:void(0)" onclick="filterCategory('all')" class="hover:text-ochre">Latest</a>
+                <a href="javascript:void(0)" onclick="filterCategory('Politics')" class="hover:text-ochre">Politics</a>
+                <a href="javascript:void(0)" onclick="filterCategory('Business')" class="hover:text-ochre">Economy</a>
+                <a href="javascript:void(0)" onclick="filterCategory('Daily Pulse')" class="hover:text-ochre flex items-center gap-2">
+                    <span class="w-2 h-2 bg-ochre rounded-full pulse"></span> Daily Pulse
+                </a>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="relative hidden md:block">
+                <input type="text" id="search-input" placeholder="Search news..." oninput="handleSearch(this.value)" class="bg-stone-100 border-none rounded-full px-4 py-2 text-sm w-64 focus:ring-2 ring-ochre">
+            </div>
+            <button onclick="navigateTo('admin')" class="bg-stone-900 text-white px-4 py-2 rounded-full text-xs font-bold hover:bg-black transition">EDITOR LOGIN</button>
+        </div>
+    </div>
+</nav>
+
+<section id="view-home" class="view-section active">
+    <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div id="hero-container" class="lg:col-span-8">
+            </div>
+        <div class="lg:col-span-4">
+            <div class="bg-white border-2 border-ochre rounded-2xl p-6 shadow-sm sticky top-24">
+                <h3 class="serif italic text-2xl mb-4 flex items-center gap-2">The Daily Pulse <span class="not-italic text-[10px] bg-ochre text-white px-2 py-0.5 rounded tracking-widest">LIVE</span></h3>
+                <div id="pulse-list" class="space-y-4">
+                    </div>
+                <div class="mt-6 pt-6 border-t border-stone-100">
+                    <p class="text-xs text-stone-400 font-bold mb-2 uppercase">Verified Channels</p>
+                    <div class="flex gap-2">
+                        <span class="px-3 py-1 bg-stone-100 rounded-full text-[10px] font-bold">TikTok</span>
+                        <span class="px-3 py-1 bg-stone-100 rounded-full text-[10px] font-bold">X / Twitter</span>
+                        <span class="px-3 py-1 bg-stone-100 rounded-full text-[10px] font-bold">WhatsApp</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 pb-20">
+        <div class="flex items-center justify-between mb-8 border-b border-stone-200 pb-4">
+            <h2 class="serif text-3xl" id="feed-title">Latest Stories</h2>
+            <div class="flex gap-2" id="cat-pills">
+                <button onclick="filterCategory('all')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-stone-900 text-white">All</button>
+                <button onclick="filterCategory('Politics')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-stone-200 hover:border-ochre">Politics</button>
+                <button onclick="filterCategory('Tech')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-stone-200 hover:border-ochre">Tech</button>
+                <button onclick="filterCategory('Entertainment')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-stone-200 hover:border-ochre">Entertainment</button>
+            </div>
+        </div>
+        <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            </div>
+    </div>
+</section>
+
+<section id="view-article" class="view-section">
+    <div id="article-content" class="max-w-3xl mx-auto px-4 py-12">
+        </div>
+</section>
+
+<section id="view-admin" class="view-section">
+    <div class="admin-sidebar p-6 text-stone-400">
+        <div class="text-white font-bold text-xl mb-10 flex items-center gap-2">
+            <span class="bg-ochre text-white px-2 py-0.5 rounded">ND</span> Newsroom <span class="font-normal text-stone-600">OS</span>
+        </div>
+        <nav class="space-y-1">
+            <button onclick="switchAdminTab('overview')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold hover:text-white transition active-tab text-ochre bg-stone-800">
+                Dashboard
+            </button>
+            <button onclick="switchAdminTab('raw')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold hover:text-white transition">
+                Raw Items <span id="raw-badge" class="ml-auto bg-stone-700 text-white text-[10px] px-2 py-0.5 rounded">5</span>
+            </button>
+            <button onclick="switchAdminTab('drafts')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold hover:text-white transition">
+                Draft Queue <span id="draft-badge" class="ml-auto bg-ochre text-white text-[10px] px-2 py-0.5 rounded">2</span>
+            </button>
+            <button onclick="switchAdminTab('published')" class="admin-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold hover:text-white transition">
+                Published
+            </button>
+        </nav>
+        <div class="absolute bottom-8 left-6 right-6">
+            <button onclick="navigateTo('home')" class="w-full border border-stone-700 py-2 rounded text-xs hover:bg-stone-800 transition">Back to Public Site</button>
+        </div>
+    </div>
+
+    <div class="admin-main">
+        <header class="h-16 bg-white border-b border-stone-200 px-8 flex items-center justify-between">
+            <h2 id="admin-title" class="font-bold uppercase tracking-widest text-xs text-stone-500">Dashboard / Overview</h2>
+            <div class="flex items-center gap-4">
+                <span class="text-[10px] font-bold text-green-500 flex items-center gap-1"><span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> SYSTEM ONLINE</span>
+                <div class="w-8 h-8 rounded-full bg-stone-200 border border-stone-300"></div>
+            </div>
+        </header>
+
+        <div id="admin-view-content" class="p-8">
+            </div>
+    </div>
+</section>
+
+<div id="review-modal" class="fixed inset-0 z-[100] hidden">
+    <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-2xl bg-white shadow-2xl p-8 overflow-y-auto">
+        <div id="review-modal-body">
+            </div>
+    </div>
+</div>
+
+<script>
+    /** DATA SEEDING **/
+    let articles = [
+        {
+            id: 1,
+            slug: 'fuel-price-hike-lagos',
+            title: 'Fuel Prices Hike: NNPC Adjusts Pump Price to ₦720 in Lagos',
+            dek: 'Lagos commuters face new reality as fuel stations update digital boards across the state.',
+            body: 'Fuel stations across Lagos have begun adjusting their prices following a new directive from the NNPC. Our reporters observed queues forming at Ikorodu Road as motorists scramble to fill their tanks before the new prices become universal. "We were not expecting this on a Monday morning," says Emeka, a commercial driver. The impact on transport fares is expected to be immediate...',
+            category: 'Business',
+            author: 'Editorial Team',
+            date: 'March 1, 2026',
+            status: 'published',
+            humanity: 98,
+            factuality: 100,
+            image: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&q=80&w=800'
+        },
+        {
+            id: 2,
+            slug: 'super-eagles-qualifier',
+            title: 'Super Eagles: Peseiro Names 23-Man Squad for World Cup Qualifiers',
+            dek: 'Lookman and Osimhen lead the attack as Nigeria prepares for crucial games.',
+            body: 'The Super Eagles of Nigeria have announced their final squad for the upcoming World Cup Qualifiers. Coach Jose Peseiro has opted for an attacking lineup, including Ademola Lookman and Victor Osimhen. There are surprises in the midfield, with two local league players earning their first senior call-ups. Training begins in Uyo this Wednesday.',
+            category: 'Sports',
+            author: 'Sports Desk',
+            date: 'Feb 28, 2026',
+            status: 'published',
+            humanity: 94,
+            factuality: 98,
+            image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&q=80&w=800'
+        },
+        {
+            id: 3,
+            slug: 'tech-startup-funding',
+            title: 'Lagos Fintech "KudiFlow" Raises $15M for Rural Expansion',
+            dek: 'The Series A round will fund the rollout of agency banking in Northern Nigeria.',
+            body: 'KudiFlow, a Lagos-based fintech startup, has successfully closed a $15 million Series A funding round. The investment was led by Global Ventures and will be used to expand their footprint into the rural areas of Northern Nigeria. CEO Tunde Bello stated that the goal is to bridge the financial inclusion gap using low-data USSD solutions.',
+            category: 'Tech',
+            author: 'Tech Reporter',
+            date: 'March 1, 2026',
+            status: 'draft',
+            humanity: 85,
+            factuality: 95,
+            image: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&q=80&w=800'
+        }
+    ];
+
+    let rawItems = [
+        { id: 101, source: 'RSS / Vanguard', title: 'Senate debates new minimum wage bill', timestamp: '10m ago', type: 'Politics' },
+        { id: 102, source: 'X / Trend', title: 'Power outage hits Ikeja Electric grid', timestamp: '25m ago', type: 'Local' },
+        { id: 103, source: 'API / BusinessDay', title: 'Nigeria Central Bank maintains interest rates', timestamp: '1h ago', type: 'Economy' },
+    ];
+
+    /** ROUTING LOGIC **/
+    function navigateTo(view, params = null) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(`view-${view}`).classList.add('active');
+        document.getElementById('public-nav').style.display = (view === 'admin') ? 'none' : 'block';
+        window.scrollTo(0, 0);
+
+        if (view === 'home') renderHome();
+        if (view === 'article') renderArticle(params);
+        if (view === 'admin') switchAdminTab('overview');
+    }
+
+    /** PUBLIC SITE RENDERERS **/
+    function renderHome(filterCat = 'all', searchQuery = '') {
+        const grid = document.getElementById('news-grid');
+        const hero = document.getElementById('hero-container');
+        const pulse = document.getElementById('pulse-list');
+        
+        // Filter Logic
+        let filtered = articles.filter(a => a.status === 'published');
+        if (filterCat !== 'all') filtered = filtered.filter(a => a.category === filterCat);
+        if (searchQuery) filtered = filtered.filter(a => a.title.toLowerCase().includes(searchQuery.toLowerCase()));
+
+        // Hero
+        const top = filtered[0];
+        if (top) {
+            hero.innerHTML = `
+                <div class="group cursor-pointer" onclick="navigateTo('article', '${top.slug}')">
+                    <div class="relative overflow-hidden rounded-2xl mb-6 aspect-video bg-stone-200">
+                        <img src="${top.image}" class="object-cover w-full h-full group-hover:scale-105 transition duration-700">
+                        <span class="absolute top-4 left-4 bg-ochre text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase">Top Story</span>
+                    </div>
+                    <h1 class="text-4xl md:text-5xl font-bold leading-tight mb-4 group-hover:underline decoration-ochre">${top.title}</h1>
+                    <p class="text-lg text-stone-500 line-clamp-2">${top.dek}</p>
+                </div>
+            `;
+        }
+
+        // Pulse
+        pulse.innerHTML = articles.slice(0,3).map((a, i) => `
+            <div class="group cursor-pointer border-b border-stone-100 pb-3" onclick="navigateTo('article', '${a.slug}')">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-ochre font-bold text-xs">#${i+1}</span>
+                    <span class="text-[10px] text-stone-400 font-bold uppercase tracking-widest">${a.category}</span>
+                </div>
+                <p class="font-bold text-sm group-hover:text-ochre">${a.title}</p>
+            </div>
+        `).join('');
+
+        // Grid
+        grid.innerHTML = filtered.map(a => `
+            <div class="flex flex-col gap-4 group cursor-pointer" onclick="navigateTo('article', '${a.slug}')">
+                <div class="aspect-[16/10] bg-stone-200 rounded-xl overflow-hidden">
+                    <img src="${a.image}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                </div>
+                <div class="text-[10px] font-bold text-ochre uppercase tracking-widest">${a.category}</div>
+                <h3 class="text-xl font-bold group-hover:text-ochre">${a.title}</h3>
+                <p class="text-sm text-stone-500 line-clamp-2">${a.dek}</p>
+            </div>
+        `).join('');
+    }
+
+    function renderArticle(slug) {
+        const art = articles.find(a => a.slug === slug);
+        const container = document.getElementById('article-content');
+        if (!art) return;
+
+        container.innerHTML = `
+            <button onclick="navigateTo('home')" class="mb-8 flex items-center gap-2 text-stone-400 font-bold text-xs uppercase">← Back to Feed</button>
+            <div class="flex items-center gap-2 mb-4">
+                <span class="bg-ochre/10 text-ochre text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">${art.category}</span>
+                <span class="text-stone-400 text-xs">${art.date} • 4 min read</span>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">${art.title}</h1>
+            <p class="text-xl text-stone-500 serif italic mb-10 leading-relaxed">${art.dek}</p>
+            <div class="flex items-center gap-4 border-y border-stone-200 py-6 mb-10">
+                <div class="w-10 h-10 rounded-full bg-stone-900 text-white flex items-center justify-center font-bold text-xs">ND</div>
+                <div>
+                    <div class="text-sm font-bold">Nigeria Daily Editorial</div>
+                    <div class="text-xs text-stone-400 font-medium flex items-center gap-1">
+                        <svg class="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg>
+                        Human Verified • Sourced from Daily Trust
+                    </div>
+                </div>
+            </div>
+            <div class="prose prose-stone text-lg leading-relaxed text-stone-800 space-y-6 serif">
+                ${art.body}
+            </div>
+        `;
+    }
+
+    /** ADMIN LOGIC **/
+    function switchAdminTab(tab) {
+        const content = document.getElementById('admin-view-content');
+        const title = document.getElementById('admin-title');
+        
+        // Update Nav UI
+        document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('text-ochre', 'bg-stone-800'));
+        
+        if (tab === 'overview') {
+            title.innerText = 'Dashboard / Overview';
+            content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                    <div class="bg-white p-6 rounded-xl border border-stone-200">
+                        <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Raw Items</p>
+                        <h4 class="text-3xl font-bold">${rawItems.length}</h4>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-stone-200">
+                        <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Drafts</p>
+                        <h4 class="text-3xl font-bold text-ochre">${articles.filter(a => a.status === 'draft').length}</h4>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-stone-200">
+                        <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Published (24h)</p>
+                        <h4 class="text-3xl font-bold">12</h4>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-stone-200">
+                        <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">Avg Clarity</p>
+                        <h4 class="text-3xl font-bold">94%</h4>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl border border-stone-200 overflow-hidden">
+                    <div class="p-6 border-b border-stone-100 font-bold">System Activity</div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-center gap-4 text-sm">
+                            <span class="text-green-500 font-bold">●</span>
+                            <span class="text-stone-400">10:05 AM</span>
+                            <span>AI Rewrite engine completed 3 items from Vanguard RSS.</span>
+                        </div>
+                        <div class="flex items-center gap-4 text-sm">
+                            <span class="text-blue-500 font-bold">●</span>
+                            <span class="text-stone-400">09:42 AM</span>
+                            <span>TikTok Asset Pack generated for "Lagos Power Grid" article.</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (tab === 'raw') {
+            title.innerText = 'Content / Ingestion Queue';
+            content.innerHTML = `
+                <div class="bg-white rounded-xl border border-stone-200 overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-stone-50 border-b border-stone-100">
+                            <tr>
+                                <th class="p-4 font-bold text-stone-400 uppercase text-[10px]">Source</th>
+                                <th class="p-4 font-bold text-stone-400 uppercase text-[10px]">Title</th>
+                                <th class="p-4 font-bold text-stone-400 uppercase text-[10px]">Type</th>
+                                <th class="p-4 font-bold text-stone-400 uppercase text-[10px] text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rawItems.map(item => `
+                                <tr class="border-b border-stone-50 hover:bg-stone-50">
+                                    <td class="p-4 font-medium text-stone-500">${item.source}</td>
+                                    <td class="p-4 font-bold">${item.title}</td>
+                                    <td class="p-4"><span class="px-2 py-0.5 bg-stone-100 rounded text-[10px] font-bold uppercase">${item.type}</span></td>
+                                    <td class="p-4 text-right">
+                                        <button onclick="simulateRewrite(${item.id})" class="text-ochre font-bold hover:underline">Rewrite & Draft</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        if (tab === 'drafts') {
+            title.innerText = 'Editorial / Draft Queue';
+            const drafts = articles.filter(a => a.status === 'draft');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 gap-4">
+                    ${drafts.map(a => `
+                        <div class="bg-white p-6 rounded-xl border border-stone-200 flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-lg mb-1">${a.title}</h4>
+                                <div class="flex items-center gap-4">
+                                    <span class="text-[10px] text-stone-400 font-bold uppercase tracking-widest">${a.category}</span>
+                                    <span class="text-[10px] text-green-600 font-bold uppercase tracking-widest">Score: ${a.humanity}% Human</span>
+                                </div>
+                            </div>
+                            <button onclick="openReview(${a.id})" class="bg-stone-900 text-white px-6 py-2 rounded-lg font-bold text-xs uppercase hover:bg-black">Review & Approve</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        if (tab === 'published') {
+            title.innerText = 'Live Feed / Published Articles';
+            const published = articles.filter(a => a.status === 'published');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 gap-4">
+                    ${published.map(a => `
+                        <div class="bg-white p-6 rounded-xl border border-stone-200 flex items-center justify-between">
+                            <div class="flex items-center gap-6">
+                                <div class="w-12 h-12 rounded bg-stone-100 overflow-hidden"><img src="${a.image}" class="object-cover w-full h-full"></div>
+                                <div>
+                                    <h4 class="font-bold text-sm">${a.title}</h4>
+                                    <span class="text-[10px] text-stone-400 font-bold uppercase tracking-widest">Published on ${a.date}</span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="px-4 py-2 bg-stone-100 text-[10px] font-bold rounded uppercase">Generate TikTok</button>
+                                <button class="px-4 py-2 bg-stone-100 text-[10px] font-bold rounded uppercase">Unpublish</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+    }
+
+    /** MODAL & INTERACTIVE ACTIONS **/
+    function simulateRewrite(id) {
+        const item = rawItems.find(i => i.id === id);
+        showToast(`Rewriting: ${item.title}...`, '⏳');
+        
+        setTimeout(() => {
+            rawItems = rawItems.filter(i => i.id !== id);
+            articles.push({
+                id: Date.now(),
+                slug: item.title.toLowerCase().replace(/ /g, '-'),
+                title: `AI REWRITE: ${item.title}`,
+                dek: `Automated summary for the story regarding ${item.title}.`,
+                body: `This story was ingested from ${item.source}. The rewrite engine has analyzed the sentiment and simplified the language for a general audience.`,
+                category: item.type,
+                date: 'March 1, 2026',
+                status: 'draft',
+                humanity: 82,
+                image: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&q=80&w=800'
+            });
+            switchAdminTab('raw');
+            showToast('Item moved to Draft Queue');
+        }, 1500);
+    }
+
+    function openReview(id) {
+        const a = articles.find(x => x.id === id);
+        const modal = document.getElementById('review-modal');
+        const body = document.getElementById('review-modal-body');
+
+        body.innerHTML = `
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold">Review Draft</h2>
+                <button onclick="closeModal()" class="text-stone-400 font-bold">CLOSE ✕</button>
+            </div>
+            <div class="space-y-6">
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-stone-50 p-4 rounded text-center">
+                        <p class="text-[10px] text-stone-400 font-bold uppercase">Humanity</p>
+                        <p class="text-xl font-bold text-green-600">${a.humanity}%</p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded text-center">
+                        <p class="text-[10px] text-stone-400 font-bold uppercase">Factuality</p>
+                        <p class="text-xl font-bold">95%</p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded text-center">
+                        <p class="text-[10px] text-stone-400 font-bold uppercase">Reading Grade</p>
+                        <p class="text-xl font-bold">8th</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-stone-400 uppercase">Headline</label>
+                    <input id="edit-title" value="${a.title}" class="w-full text-xl font-bold border-b border-stone-200 py-2 focus:border-ochre outline-none">
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-stone-400 uppercase">Body Content</label>
+                    <textarea id="edit-body" rows="8" class="w-full text-stone-600 py-2 border-b border-stone-200 focus:border-ochre outline-none leading-relaxed">${a.body}</textarea>
+                </div>
+                <div class="pt-6">
+                    <button onclick="approveArticle(${a.id})" class="w-full bg-ochre text-white py-4 rounded-xl font-bold text-sm uppercase">Publish to Front Page</button>
+                </div>
+            </div>
+        `;
+        modal.classList.remove('hidden');
+    }
+
+    function approveArticle(id) {
+        const a = articles.find(x => x.id === id);
+        a.title = document.getElementById('edit-title').value;
+        a.body = document.getElementById('edit-body').value;
+        a.status = 'published';
+        
+        closeModal();
+        showToast('Article Published Successfully!');
+        switchAdminTab('drafts');
+    }
+
+    function closeModal() {
+        document.getElementById('review-modal').classList.add('hidden');
+    }
+
+    function showToast(msg, icon = '✅') {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-msg').innerText = msg;
+        document.getElementById('toast-icon').innerText = icon;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    /** SEARCH & FILTER UTILS **/
+    function handleSearch(val) {
+        if (document.getElementById('view-home').classList.contains('active')) {
+            renderHome('all', val);
+        }
+    }
+
+    function filterCategory(cat) {
+        document.querySelectorAll('#cat-pills button').forEach(b => {
+            b.classList.remove('bg-stone-900', 'text-white');
+            b.classList.add('bg-white', 'text-stone-900');
+        });
+        renderHome(cat);
+    }
+
+    // Scroll Progress Listener
+    window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        document.getElementById("reading-progress").style.width = scrolled + "%";
+    });
+
+    // Init App
+    window.onload = () => navigateTo('home');
+</script>
+</body>
+</html>

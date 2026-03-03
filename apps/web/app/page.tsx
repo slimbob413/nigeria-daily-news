@@ -1,14 +1,17 @@
 import { Suspense } from "react";
 
-import { ArticleGrid } from "../components/ArticleGrid";
 import { CategoryTabs } from "../components/CategoryTabs";
+import { DailyPulse } from "../components/DailyPulse";
+import { HeroArticle } from "../components/HeroArticle";
+import { LoadMoreGrid } from "../components/LoadMoreGrid";
 import { SearchBar } from "../components/SearchBar";
-import { TrendingSidebar } from "../components/TrendingSidebar";
 import { ensureSeedData, getPlatformRuntime } from "../lib/server";
 
 interface HomePageProps {
   searchParams: { q?: string };
 }
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage({ searchParams }: HomePageProps) {
   await ensureSeedData();
@@ -29,19 +32,29 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     );
   }
 
+  const featuredArticle = !query && articles.length > 0 ? articles[0] : null;
+  const gridArticles = featuredArticle ? articles.slice(1) : articles;
+
   return (
     <main className="page-container">
-      <section className="hero-banner">
-        <div className="hero-banner__content">
-          <h1 className="hero-banner__title">Nigeria Daily</h1>
-          <p className="hero-banner__subtitle">
-            Nigerian news, rewritten for clarity. Powered by AI, grounded in facts.
-          </p>
-        </div>
-      </section>
+      {/* Hero: Featured article like proto.html */}
+      {featuredArticle && (
+        <section className="home-hero">
+          <div className="home-hero__main">
+            <HeroArticle article={featuredArticle} />
+          </div>
+          <div className="home-hero__sidebar">
+            <DailyPulse articles={articles} clusters={trends} max={5} />
+          </div>
+        </section>
+      )}
 
-      <div className="home-layout">
-        <div className="home-layout__main">
+      {/* Feed section with category pills and search */}
+      <section className="home-feed">
+        <div className="home-feed__header">
+          <h2 className="home-feed__title">
+            {query ? `Results for "${query}"` : "Latest Stories"}
+          </h2>
           <div className="home-toolbar">
             <Suspense>
               <CategoryTabs />
@@ -50,20 +63,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <SearchBar />
             </Suspense>
           </div>
-
-          {query && (
-            <p className="search-results-label">
-              {articles.length} result{articles.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
-            </p>
-          )}
-
-          <ArticleGrid articles={articles} showFeatured={!query} />
         </div>
 
-        <div className="home-layout__sidebar">
-          <TrendingSidebar clusters={trends} />
-        </div>
-      </div>
+        {query && (
+          <p className="search-results-label">
+            {articles.length} result{articles.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
+          </p>
+        )}
+
+        {gridArticles.length === 0 ? (
+          <div className="empty-state">
+            <h3>No stories yet</h3>
+            <p>Articles will appear here once the pipeline processes and publishes them.</p>
+          </div>
+        ) : (
+          <LoadMoreGrid articles={gridArticles} pageSize={9} />
+        )}
+      </section>
     </main>
   );
 }

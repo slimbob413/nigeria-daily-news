@@ -18,10 +18,10 @@ export async function POST(req: Request) {
     switch (action) {
       case "ingest-and-publish": {
         const ingestResult = await workflow.ingestNews();
-        const publishResult = await workflow.autoPublishBatch(env.APP_BASE_URL, 10);
+        const publishResult = await workflow.autoPublishBatchWithPipeline(env.APP_BASE_URL, 10);
         return NextResponse.json({
           ok: true,
-          message: `Ingested ${ingestResult.inserted} new items, published ${publishResult.published} articles.`,
+          message: `Ingested ${ingestResult.inserted} new items, published ${publishResult.published} articles (AI pipeline).`,
           ingest: ingestResult,
           publish: publishResult,
         });
@@ -38,10 +38,10 @@ export async function POST(req: Request) {
 
       case "publish-batch": {
         const limit = body.limit ?? 5;
-        const result = await workflow.autoPublishBatch(env.APP_BASE_URL, limit);
+        const result = await workflow.autoPublishBatchWithPipeline(env.APP_BASE_URL, limit);
         return NextResponse.json({
           ok: true,
-          message: `Published ${result.published} articles, ${result.failed} failed.`,
+          message: `Published ${result.published} articles, ${result.failed} failed (AI pipeline).`,
           publish: result,
         });
       }

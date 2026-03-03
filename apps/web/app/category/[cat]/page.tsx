@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { ArticleGrid } from "../../../components/ArticleGrid";
 import { CategoryTabs } from "../../../components/CategoryTabs";
+import { LoadMoreGrid } from "../../../components/LoadMoreGrid";
 import { ensureSeedData, getPlatformRuntime } from "../../../lib/server";
 
 interface CategoryPageProps {
@@ -42,8 +42,6 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const label = category.charAt(0).toUpperCase() + category.slice(1);
 
   const allArticles = await store.listPublishedArticles();
-
-  // Filter by structured category field
   const articles = allArticles.filter((a) => a.category === category);
 
   return (
@@ -62,7 +60,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <p className="empty-state__text">No {label.toLowerCase()} articles yet. Check back soon.</p>
         </div>
       ) : (
-        <ArticleGrid articles={articles} showFeatured={articles.length > 3} />
+        <div style={{ marginTop: "1.5rem" }}>
+          <LoadMoreGrid articles={articles} pageSize={9} />
+        </div>
       )}
     </main>
   );

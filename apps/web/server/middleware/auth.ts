@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { NextResponse } from "next/server";
 import crypto from "crypto";
 
 import { getPlatformRuntime } from "../../lib/server";
@@ -64,6 +65,14 @@ export async function requireAuth(): Promise<{ email: string }> {
   const session = await getSession();
   if (!session) {
     redirect("/admin/login");
+  }
+  return session;
+}
+
+export async function requireApiSession(): Promise<{ email: string } | NextResponse> {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   return session;
 }
